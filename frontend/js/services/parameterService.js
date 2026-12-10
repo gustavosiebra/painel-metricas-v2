@@ -8,7 +8,7 @@
 import { supabase } from "../supabaseClient.js";
 
 export const PARAM_DEFAULTS = {
-  wilson_thresholds: { consolidado: 80, atencao: 60 },
+  wilson_thresholds: { consolidado: 70, atencao: 55 }, // 10/12/2026: era 80/60 (inalcançável; ver migration 20261210150000)
   diagnostico_min_n: 30,
   estabilidade_min_n: 30,
   janela_tendencia: { curta: 100, longa: 300 },

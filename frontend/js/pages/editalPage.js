@@ -46,6 +46,7 @@ import {
   getMetaQuestoes,
 } from "../services/capacidadeService.js";
 import { getState } from "../state.js";
+import { getParam } from "../services/parameterService.js";
 import { formatPct } from "../utils/format.js";
 
 const SITUACAO = {
@@ -112,6 +113,10 @@ export async function renderEditalPage(container) {
   let topicosPorExam = new Map();
   let ritmo = null;
   let produtividade = null;
+  // Limite de "consolidado" (10/12/2026): a Capacidade segue o MESMO parâmetro
+  // da classificação Wilson (Configurações), em vez de um 80 fixo.
+  let wilsonAlvo = 70;
+  let wilsonLimites = null;
 
   // Estado dos campos editáveis da aba Capacidade. Nasce do MEDIDO (ritmo e
   // produtividade vindos do histórico); o usuário pode sobrescrever pra simular
@@ -142,7 +147,7 @@ export async function renderEditalPage(container) {
   };
 
   try {
-    [exams, disciplines, cadernos, pesos, topicosPorExam, ritmo, produtividade] = await Promise.all([
+    [exams, disciplines, cadernos, pesos, topicosPorExam, ritmo, produtividade, wilsonLimites] = await Promise.all([
       listExams(),
       listDisciplines(),
       listQuestionSets(),
@@ -150,7 +155,9 @@ export async function renderEditalPage(container) {
       countTopicsByExam(),
       getRitmo(),
       getProdutividade(),
+      getParam(user.id, "wilson_thresholds"),
     ]);
+    wilsonAlvo = Number(wilsonLimites?.consolidado ?? 70);
   } catch (err) {
     tabCobertura.innerHTML = `<div class="alert alert--error">Erro ao carregar: ${escapeHtml(err.message)}</div>`;
     return;
@@ -1011,6 +1018,7 @@ export async function renderEditalPage(container) {
       horasPorSemana: cap.horasPorSemana,
       questoesPorHora: cap.questoesPorHora,
       metaQuestoes: cap.metaQuestoes,
+      wilsonAlvo,
     });
 
     if (cobertura.length === 0) {

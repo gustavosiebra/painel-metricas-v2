@@ -2,6 +2,14 @@
 
 ## [Não lançado]
 
+### Dashboard — revisão de métricas (10/12/2026)
+- Limites Wilson: consolidado 80 -> 70 e atenção 60 -> 55 (migration 20261210150000). Com 80 de piso, exigia ~83% de acerto bruto; nenhuma disciplina podia ser consolidada. Resultado: 3 consolidadas, 11 em atenção, 2 críticas. Calibragem sobre a distribuição do usuário, não meta de aprovação.
+- "Disciplinas em estudo" passa a mostrar as disciplinas com sessão na janela de 28 dias ("7 de 16").
+- Seção Estabilidade removida: oscilação de sessões de 12-20 questões com assuntos misturados não distingue ruído de consistência.
+- Tendência por Disciplina: colunas Anterior e depois Recente; piso de 50 questões na janela anterior (abaixo disso: "base insuficiente").
+- "Cadernos que mais mudaram" e "Retenção por Caderno" removidos (blocos de 5 a 20 questões, regressão à média); entra "Revisar agora" (Fila de Revisão, cadernos com 20+ questões).
+- Capacidade (aba do Edital): `wilsonAlvo` deixa de ser 80 fixo e passa a ler o parâmetro `wilson_thresholds.consolidado` (70), o mesmo padrão da classificação.
+
 ### Fase 0 — Preparação
 - Repositório criado com estrutura de pastas (database, frontend, tests, scripts, changelog).
 - Projeto Supabase provisionado (região us-east-2, PostgreSQL 17).

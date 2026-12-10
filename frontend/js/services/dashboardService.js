@@ -2,6 +2,7 @@
 // (nenhum cálculo de Wilson/agregação é refeito aqui — isso mora no banco,
 // TEC-006). Este arquivo só busca, junta e ordena o que as views já calcularam.
 
+import { getFilaRevisao } from "./filaRevisaoService.js";
 import { supabase } from "../supabaseClient.js";
 
 const TYPES_WITH_MEASURABLE_RESULT = ["questao", "simulado", "prova_oficial", "discursiva", "caderno_erros"];
@@ -64,11 +65,11 @@ function getSegundaDaSemana(date) {
 // ativas" foi removido do retorno (decisão do usuário, 03/07/2026): contagem
 // bruta de sessões não diz nada sobre qualidade nem direção, não ajuda a
 // decidir nada.
-export async function getKpis() {
+export async function getKpis(janelaDias = 28) {
   const [sessionsResult, diagGeralResult] = await Promise.all([
     supabase
       .from("study_sessions")
-      .select("duration_minutes, discipline_id, session_results(questions_total)")
+      .select("duration_minutes, discipline_id, occurred_at, session_results(questions_total)")
       .eq("status", "ativo"),
     supabase.from("v_diagnostico_geral").select("*").maybeSingle(),
   ]);
@@ -82,6 +83,15 @@ export async function getKpis() {
   // null (disciplina não é obrigatória nesse tipo); sem isso, "null" entrava
   // no Set como se fosse mais uma disciplina real, inflando a contagem em 1.
   const disciplinasComSessao = new Set(sessions.map((s) => s.discipline_id).filter(Boolean)).size;
+  // Disciplinas em estudo (10/12/2026, pedido do usuário): o total histórico
+  // (qualquer sessão desde o início) não diz o que está em andamento. Passa a
+  // mostrar quantas tiveram sessão na janela recente (padrão 28 dias, o mesmo
+  // parâmetro de produtividade), ao lado do total.
+  const limite = new Date();
+  limite.setDate(limite.getDate() - Number(janelaDias || 28));
+  const disciplinasEmJanela = new Set(
+    sessions.filter((s) => s.occurred_at && new Date(s.occurred_at) >= limite).map((s) => s.discipline_id).filter(Boolean)
+  ).size;
   // Questões resolvidas (13/07/2026, pedido do usuário, substitui "Cadernos
   // estudados" no grid de KPIs) — soma bruta de questions_total de TODA
   // sessão mensurável (questao/simulado/discursiva/caderno_erros). É uma
@@ -96,6 +106,8 @@ export async function getKpis() {
   return {
     horasTotais: Math.round(horasTotais * 10) / 10,
     disciplinasComSessao,
+    disciplinasEmJanela,
+    janelaDias: Number(janelaDias || 28),
     questoesResolvidas,
     diagnosticoGeral: diagGeralResult.data || null, // null = nenhuma sessão mensurável ainda
   };
@@ -356,17 +368,27 @@ function classificarTendencia(pctCurta, pctLonga) {
   return { delta, tendencia };
 }
 
+// Piso de questões na janela ANTERIOR (10/12/2026). Com 20 questões o intervalo
+// de confiança passa de ±18 p.p.: Direito Constitucional mostrava 59,7% (119q)
+// contra 80,0% (20q) e a comparação não sustentava nada. Abaixo do piso a
+// linha mostra só o recente e diz que a base anterior é insuficiente.
+export const TENDENCIA_MIN_ANTERIOR = 50;
+
 export async function getJanelaTendenciaDisciplina() {
   const { data, error } = await supabase
     .from("v_janela_tendencia")
     .select("discipline_id, disciplina_nome, pct_recente, pct_anterior, questoes_recente, questoes_anterior");
   if (error) throw error;
   const linhas = (data || []).map((r) => {
-    const { delta, tendencia } = classificarTendencia(
-      r.pct_recente == null ? null : Number(r.pct_recente),
-      r.pct_anterior == null ? null : Number(r.pct_anterior)
-    );
+    const baseInsuficiente = r.questoes_anterior != null && Number(r.questoes_anterior) < TENDENCIA_MIN_ANTERIOR;
+    const { delta, tendencia } = baseInsuficiente
+      ? { delta: null, tendencia: null }
+      : classificarTendencia(
+          r.pct_recente == null ? null : Number(r.pct_recente),
+          r.pct_anterior == null ? null : Number(r.pct_anterior)
+        );
     return {
+      baseInsuficiente,
       disciplinaNome: r.disciplina_nome,
       pctRecente: r.pct_recente != null ? Number(r.pct_recente) : null,
       pctAnterior: r.pct_anterior != null ? Number(r.pct_anterior) : null,
@@ -386,39 +408,6 @@ export async function getJanelaTendenciaDisciplina() {
   });
   return linhas;
 }
-
-export async function getJanelaTendenciaCadernoDestaques(nDestaques = 5) {
-  const { data, error } = await supabase
-    .from("v_janela_tendencia_caderno")
-    .select("question_set_id, caderno_nome, discipline_id, pct_recente, pct_anterior, questoes_recente, questoes_anterior")
-    // Só cadernos com base de comparação real (janela anterior preenchida).
-    // Antes o filtro era questoes_janela_longa >= 20, que com janelas
-    // cumulativas passava TODO caderno com 20+ questões — inclusive os que
-    // só tinham um bloco, gerando delta 0 pra 44 cadernos (ruído puro).
-    .not("questoes_anterior", "is", null);
-  if (error) throw error;
-  const linhas = (data || []).map((r) => {
-    const { delta, tendencia } = classificarTendencia(
-      r.pct_recente == null ? null : Number(r.pct_recente),
-      r.pct_anterior == null ? null : Number(r.pct_anterior)
-    );
-    return {
-      cadernoNome: r.caderno_nome,
-      pctRecente: r.pct_recente != null ? Number(r.pct_recente) : null,
-      pctAnterior: r.pct_anterior != null ? Number(r.pct_anterior) : null,
-      questoesRecente: r.questoes_recente,
-      questoesAnterior: r.questoes_anterior,
-      delta,
-      tendencia,
-    };
-  });
-  const comDelta = linhas.filter((l) => l.delta != null);
-  comDelta.sort((a, b) => b.delta - a.delta);
-  const subindo = comDelta.filter((l) => l.delta > 0).slice(0, nDestaques);
-  const caindo = comDelta.filter((l) => l.delta < 0).slice(-nDestaques).reverse();
-  return { subindo, caindo };
-}
-
 
 // Retenção agregada por faixa de intervalo (Fase 6-C) — v_retencao_caderno já
 // existia por caderno individual (proxy, não por questão — question_attempts
@@ -445,115 +434,6 @@ export async function getRetencaoGeral() {
   }));
   linhas.sort((a, b) => a.faixaOrdem - b.faixaOrdem);
   return linhas;
-}
-
-// Retenção por Disciplina (Fase 6-F, 03/07/2026) — a curva geral acima
-// Estabilidade: o que OSCILA vs o que está consistente (02/08/2026).
-// Responde uma pergunta diferente da Tendência: tendência mede DIREÇÃO
-// (subindo/caindo) e precisa de histórico longo pra ter janela anterior
-// decente; estabilidade mede DISPERSÃO e já funciona com poucas sessões.
-// Disciplina com desvio alto e média baixa é onde há mais ponto a ganhar —
-// o teto já foi demonstrado numa sessão boa, então o problema não é
-// capacidade, é algum caderno que despenca.
-//
-// Traz disciplina + os cadernos de cada uma numa consulta só, pra permitir o
-// drill-down (macro -> onde exatamente perco ponto) sem ida extra ao banco.
-export async function getEstabilidade() {
-  const [discResult, cadResult] = await Promise.all([
-    supabase
-      .from("v_estabilidade_disciplina")
-      .select("discipline_id, disciplina_nome, n_sessoes, questoes_total, pct_acerto_geral, media_sessoes, desvio_padrao, desvio_acaso, desvio_real, tamanho_medio_sessao, pior_sessao, melhor_sessao, amplitude, amostra_suficiente"),
-    supabase
-      .from("v_estabilidade_caderno")
-      .select("question_set_id, caderno_nome, discipline_id, n_sessoes, media_pct_acerto, desvio_padrao"),
-  ]);
-  if (discResult.error) throw discResult.error;
-  if (cadResult.error) throw cadResult.error;
-
-  const cadernosPorDisciplina = new Map();
-  for (const c of cadResult.data || []) {
-    const lista = cadernosPorDisciplina.get(c.discipline_id) || [];
-    lista.push({
-      cadernoNome: c.caderno_nome,
-      nSessoes: c.n_sessoes,
-      media: c.media_pct_acerto == null ? null : Number(c.media_pct_acerto),
-      desvio: c.desvio_padrao == null ? null : Number(c.desvio_padrao),
-    });
-    cadernosPorDisciplina.set(c.discipline_id, lista);
-  }
-
-  return (discResult.data || [])
-    .map((d) => {
-      const mediaDisc = d.media_sessoes == null ? null : Number(d.media_sessoes);
-      // Cadernos ordenados por quanto puxam a média da disciplina PRA BAIXO.
-      // Só os abaixo da média entram: são esses que representam ponto a ganhar.
-      const cadernos = (cadernosPorDisciplina.get(d.discipline_id) || [])
-        .filter((c) => c.media != null && mediaDisc != null && c.media < mediaDisc)
-        .map((c) => ({ ...c, gap: Math.round((mediaDisc - c.media) * 10) / 10 }))
-        .sort((a, b) => b.gap - a.gap);
-      return {
-        disciplinaNome: d.disciplina_nome,
-        nSessoes: d.n_sessoes,
-        questoes: d.questoes_total,
-        pctGeral: d.pct_acerto_geral == null ? null : Number(d.pct_acerto_geral),
-        media: mediaDisc,
-        desvio: d.desvio_padrao == null ? null : Number(d.desvio_padrao),
-        // 27/10/2026 — ver migration 0054. desvioAcaso é o que o puro sorteio
-        // binomial produziria dados os tamanhos reais das sessões; desvioReal
-        // é a parte que sobra. Com sessões de 10 questões o acaso sozinho já
-        // gera ~15 pp, então o desvio bruto não distingue oscilação de ruído.
-        desvioAcaso: d.desvio_acaso == null ? null : Number(d.desvio_acaso),
-        desvioReal: d.desvio_real == null ? null : Number(d.desvio_real),
-        tamanhoMedio: d.tamanho_medio_sessao == null ? null : Number(d.tamanho_medio_sessao),
-        pior: d.pior_sessao == null ? null : Number(d.pior_sessao),
-        melhor: d.melhor_sessao == null ? null : Number(d.melhor_sessao),
-        amplitude: d.amplitude == null ? null : Number(d.amplitude),
-        amostraSuficiente: d.amostra_suficiente,
-        cadernos,
-      };
-    })
-    // Ordena pela oscilação REAL, não pela bruta (27/10/2026). Pela bruta,
-    // Edificações aparecia acima de Obras Rodoviárias quando a primeira tem
-    // 0,0 de oscilação real e a segunda, 4,8 — o ranking estava invertido.
-    .sort((a, b) => (b.desvioReal ?? -1) - (a.desvioReal ?? -1));
-}
-
-// Retenção em nível de CADERNO (28/07/2026, decidido com o usuário). A versão
-// por disciplina (getRetencaoPorDisciplina, mantida abaixo) somava tudo e
-// jogava fora o nome do caderno — então dava pra ver que uma disciplina tinha
-// retenção ruim numa faixa, mas não QUAL caderno causou, o que tornava o dado
-// não-acionável. Pior: a média escondia extremos (LOA com 20% em 0-3 dias
-// ficava diluída nos 60% da AFO inteira).
-//
-// Só reencontros (faixa_ordem > 1): "primeira vez neste caderno" não é
-// retenção, é linha de base — enche sozinha e pouparia o essencial.
-// Ordenado do pior acerto pro melhor: a primeira linha é sempre onde agir.
-export async function getRetencaoPorCaderno() {
-  const [retencaoResult, disciplinesResult] = await Promise.all([
-    supabase
-      .from("v_retencao_caderno")
-      .select("caderno_nome, discipline_id, faixa, faixa_ordem, questoes_total, acertos_total, pct_acerto")
-      .gt("faixa_ordem", 1),
-    supabase.from("disciplines").select("id, name"),
-  ]);
-  if (retencaoResult.error) throw retencaoResult.error;
-  if (disciplinesResult.error) throw disciplinesResult.error;
-
-  const nomePorId = new Map((disciplinesResult.data || []).map((d) => [d.id, d.name]));
-
-  return (retencaoResult.data || [])
-    // Sem questão mensurável não há acerto a interpretar (ex.: reencontro que
-    // só teve leitura/revisão registrada naquele caderno).
-    .filter((r) => Number(r.questoes_total || 0) > 0)
-    .map((r) => ({
-      cadernoNome: r.caderno_nome,
-      disciplinaNome: nomePorId.get(r.discipline_id) || "Sem disciplina",
-      faixa: r.faixa,
-      faixaOrdem: r.faixa_ordem,
-      questoes: Number(r.questoes_total),
-      pct: r.pct_acerto == null ? null : Number(r.pct_acerto),
-    }))
-    .sort((a, b) => (a.pct ?? 999) - (b.pct ?? 999));
 }
 
 // responde "minhas revisões aumentam retenção", mas esconde QUAL disciplina/
@@ -840,4 +720,14 @@ export function pickProximaAcao(ranking) {
 
 export function hasMeasurableResult(studyType) {
   return TYPES_WITH_MEASURABLE_RESULT.includes(studyType);
+}
+
+// Revisar agora (10/12/2026) — substitui "Cadernos que mais mudaram" e
+// "Retenção por Caderno". Reaproveita a Fila de Revisão (mesma regra da tela
+// /revisar): cadernos que você estudou, com motivo concreto para voltar. Só
+// entra caderno com ao menos 20 questões; abaixo disso o Wilson não fecha e o
+// motivo seria amostra, não conteúdo.
+export async function getRevisarAgora(n = 8, minQuestoes = 20) {
+  const itens = await getFilaRevisao();
+  return itens.filter((i) => i.questoes >= minQuestoes).slice(0, n);
 }

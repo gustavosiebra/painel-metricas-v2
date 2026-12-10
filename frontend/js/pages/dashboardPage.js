@@ -15,9 +15,8 @@ import {
   getProdutividadeGeral,
   getTendenciaSemanal,
   getJanelaTendenciaDisciplina,
-  getJanelaTendenciaCadernoDestaques,
-  getRetencaoPorCaderno,
-  getEstabilidade,
+  TENDENCIA_MIN_ANTERIOR,
+  getRevisarAgora,
   getHorasPorDisciplina,
   getHorasPorTipoEstudo,
   getHorasSemanais,
@@ -153,7 +152,7 @@ export async function renderDashboardPage(container) {
   const content = container.querySelector("#dashboard-content");
   const { user } = getState();
 
-  let kpis, ranking, mediaMovelDiaria, situacao, produtividadeVitalicia, produtividadeRecente, janelaDisciplina, janelaCaderno, retencaoPorCaderno, estabilidade, horasPorDisciplina, horasPorTipoEstudo, horasSemanais, metaSemanal, janelaProdutividadeDias, tendenciaMinQuestoes, metaHoras, metaQuestoes, ultimaDataAtividade;
+  let kpis, ranking, mediaMovelDiaria, situacao, produtividadeVitalicia, produtividadeRecente, janelaDisciplina, revisarAgora, horasPorDisciplina, horasPorTipoEstudo, horasSemanais, metaSemanal, janelaProdutividadeDias, tendenciaMinQuestoes, metaHoras, metaQuestoes, ultimaDataAtividade;
   try {
     // Janela de Produtividade Recente (07/07/2026, pedido do usuário) —
     // configurável em Configurações (padrão 28 dias); busca ANTES do
@@ -179,24 +178,20 @@ export async function renderDashboardPage(container) {
       produtividadeVitalicia,
       produtividadeRecente,
       janelaDisciplina,
-      janelaCaderno,
-      retencaoPorCaderno,
-      estabilidade,
+      revisarAgora,
       horasPorDisciplina,
       horasPorTipoEstudo,
       horasSemanais,
       metaSemanal,
     ] = await Promise.all([
-      getKpis(),
+      getKpis(janelaProdutividadeDias),
       getRankingRisco(),
       getMediaMovelSemanal(),
       getContadoresSituacao(),
       getProdutividadeGeral(null),
       getProdutividadeGeral(janelaProdutividadeDias),
       getJanelaTendenciaDisciplina(),
-      getJanelaTendenciaCadernoDestaques(),
-      getRetencaoPorCaderno(),
-      getEstabilidade(),
+      getRevisarAgora(),
       getHorasPorDisciplina(),
       getHorasPorTipoEstudo(),
       getHorasSemanais(12, ultimaDataAtividade),
@@ -224,21 +219,12 @@ export async function renderDashboardPage(container) {
     ${renderHorasSemanais(horasSemanais)}
     ${renderHorasPorDisciplina(horasPorDisciplina)}
     ${renderHorasPorTipoEstudo(horasPorTipoEstudo)}
-    ${renderEstabilidade(estabilidade)}
     ${renderJanelaTendenciaDisciplina(janelaDisciplina)}
-    ${renderJanelaTendenciaCaderno(janelaCaderno)}
-    ${renderRetencaoPorCaderno(retencaoPorCaderno)}
+    ${renderRevisarAgora(revisarAgora)}
   `;
 
   // Cards de Situação clicáveis (05/07/2026) — levam pra Prioridade já
   // filtrada pela classificação clicada (ver renderVisaoGeral).
-  content.querySelectorAll("[data-estab-row]").forEach((tr) => {
-    tr.addEventListener("click", () => {
-      const det = content.querySelector(`[data-estab-detail="${tr.dataset.estabRow}"]`);
-      if (det) det.style.display = det.style.display === "none" ? "" : "none";
-    });
-  });
-
   content.querySelectorAll("[data-situacao-link]").forEach((el) => {
     // Antes ia pra /prioridade (06/08/2026): a tela foi aposentada por ranquear
     // o catálogo global inteiro, com 94,7% de cadernos nunca estudados no topo.
@@ -382,8 +368,8 @@ function renderVisaoGeral(kpis, produtividadeVitalicia, produtividadeRecente, ja
       <p class="kpi-card__value">${kpis.horasTotais}h</p>
     </div>
     <div class="kpi-card">
-      <p class="kpi-card__label">Disciplinas em estudo</p>
-      <p class="kpi-card__value">${kpis.disciplinasComSessao}</p>
+      <p class="kpi-card__label">Disciplinas em estudo (${kpis.janelaDias}d)</p>
+      <p class="kpi-card__value">${kpis.disciplinasEmJanela} <span style="font-size:14px; font-weight:400; color:var(--color-text-muted);">de ${kpis.disciplinasComSessao}</span></p>
     </div>
     <div class="kpi-card" title="Últimos ${janelaDias} dias">
       <p class="kpi-card__label">Acertos por hora (${janelaDias}d)</p>
@@ -681,91 +667,6 @@ function renderHorasPorTipoEstudo(linhas) {
   `;
 }
 
-// Estabilidade (02/08/2026) — "o que oscilo vs o que domino". Complementa a
-// Tendência, não substitui: tendência mede direção e precisa de histórico
-// longo; estabilidade mede dispersão e já diz algo com poucas sessões.
-// Leitura: desvio alto = imprevisível; desvio baixo = consistente (bom se a
-// média for alta, ruim se for baixa — nesse caso é fraqueza estável).
-// Clicar abre os cadernos que puxam a média da disciplina pra baixo.
-function renderEstabilidade(linhas) {
-  if (!linhas || linhas.length === 0) return "";
-  const rows = linhas
-    .map((l, i) => {
-      if (!l.amostraSuficiente) {
-        return `
-          <tr style="opacity:0.7;">
-            <td>${escapeHtml(l.disciplinaNome)}</td>
-            <td class="cel-centro">${l.nSessoes}</td>
-            <td class="cel-centro">${formatPct(l.pctGeral)}</td>
-            <td colspan="5" style="color:var(--color-text-muted);">Menos de 3 sessões — sem base pra medir oscilação.</td>
-          </tr>
-        `;
-      }
-      // 27/10/2026 — a classificação passou a usar a oscilação REAL, não o
-      // desvio bruto. Faixas recalibradas sobre a distribuição do desvio real
-      // (0 a 20 p.p.): acima de 12 é oscilação alta, abaixo de 6 é consistente.
-      const real = l.desvioReal ?? 0;
-      const cor = real >= 12 ? "var(--color-error)" : real >= 6 ? "#b45309" : "var(--color-success)";
-      const rotulo = real >= 12 ? "Oscila muito" : real >= 6 ? "Oscila" : "Consistente";
-      return `
-        <tr data-estab-row="${i}" style="cursor:pointer;">
-          <td>${escapeHtml(l.disciplinaNome)}</td>
-          <td class="cel-centro">${l.nSessoes}</td>
-          <td class="cel-centro">${formatPct(l.pctGeral)}</td>
-          <td class="cel-centro">${formatPct(l.pior)} – ${formatPct(l.melhor)}</td>
-          <td class="cel-centro" style="color:var(--color-text-muted);">${l.desvio.toFixed(1)}</td>
-          <td class="cel-centro" style="color:var(--color-text-muted);">${(l.desvioAcaso ?? 0).toFixed(1)}</td>
-          <td class="cel-centro" style="color:${cor}; font-weight:600;">${real.toFixed(1)}</td>
-          <td class="cel-centro" style="color:${cor};">${rotulo}</td>
-        </tr>
-        <tr data-estab-detail="${i}" style="display:none;">
-          <td colspan="8" style="background:var(--color-bg-subtle, #f5f5f5);">
-            ${l.cadernos.length === 0
-              ? '<p style="margin:4px 0; color:var(--color-text-muted);">Nenhum caderno abaixo da média da disciplina.</p>'
-              : `
-                <p style="margin:4px 0; font-size:12px; color:var(--color-text-muted);">Cadernos abaixo da média da disciplina (${formatPct(l.media)}) — do que mais puxa pra baixo ao que menos:</p>
-                <div style="overflow-x:auto;">
-                  <table class="data-table" style="margin:4px 0;">
-                    <tr><th>Caderno</th><th class="cel-centro" style="width:90px;">Sessões</th><th class="cel-centro" style="width:90px;">Média</th><th class="cel-centro" style="width:130px;">Distância da média</th></tr>
-                    ${l.cadernos
-                      .map(
-                        (c) => `
-                      <tr>
-                        <td>${escapeHtml(c.cadernoNome)}</td>
-                        <td class="cel-centro">${c.nSessoes}</td>
-                        <td class="cel-centro">${formatPct(c.media)}</td>
-                        <td class="cel-centro" style="color:var(--color-error); font-weight:600;">−${c.gap.toFixed(1)} p.p.</td>
-                      </tr>
-                    `
-                      )
-                      .join("")}
-                  </table>
-                </div>
-              `}
-          </td>
-        </tr>
-      `;
-    })
-    .join("");
-  return `
-    <div class="card" style="margin-bottom:24px;">
-      <h3 style="margin-top:0;">Estabilidade (o que oscila × o que domino)</h3>
-      <p style="color:var(--color-text-muted); margin-top:0;">
-        Sessão pequena oscila sozinha: com 10 questões, o puro acaso já produz desvio de ~15 p.p. mesmo sem nenhuma
-        mudança no seu conhecimento. Por isso a coluna que vale é a <strong>oscilação real</strong> — o desvio observado
-        menos o que o sorteio explica. Quando ela é 0, não há o que corrigir: você já é tão consistente quanto a
-        amostra permite medir. Clique numa linha pra ver quais cadernos puxam a média pra baixo.
-      </p>
-      <div style="overflow-x:auto;">
-        <table class="data-table data-table--fixed" style="min-width:880px;">
-          <tr><th>Disciplina</th><th class="cel-centro" style="width:80px;">Sessões</th><th class="cel-centro" style="width:85px;">Acerto</th><th class="cel-centro" style="width:140px;">Pior – Melhor</th><th class="cel-centro" style="width:85px;">Desvio</th><th class="cel-centro" style="width:85px;">Por acaso</th><th class="cel-centro" style="width:95px;">Oscilação real</th><th class="cel-centro" style="width:120px;">Leitura</th></tr>
-          ${rows}
-        </table>
-      </div>
-    </div>
-  `;
-}
-
 // Tendência por Disciplina — janelas DISJUNTAS desde 02/08/2026 (ver
 // migração janela_tendencia_disjunta). Antes a janela longa continha a curta,
 // então a comparação diluía o delta e melhora real virava "Estável" (AFO
@@ -775,16 +676,22 @@ function renderJanelaTendenciaDisciplina(linhas) {
   if (!linhas || linhas.length === 0) return "";
   const TENDENCIA_LABEL = { subindo: "Subindo", caindo: "Caindo", estavel: "Estável" };
   const TENDENCIA_COR = { subindo: "var(--color-success)", caindo: "var(--color-error)", estavel: "var(--color-text-muted)" };
+  // Ordem das colunas (10/12/2026, pedido do usuário): Anterior vem antes de
+  // Recente, na ordem em que as coisas aconteceram.
   const rows = linhas
     .map((l) => {
-      // Sem janela anterior não é "estável" — é falta de histórico. Dizer
-      // "Estável" aqui seria afirmar algo que o dado não sustenta.
+      // Sem janela anterior, ou com janela abaixo do piso, não é "estável":
+      // é falta de base. Dizer "Estável" afirmaria o que o dado não sustenta.
       if (l.delta == null) {
+        const motivo = l.baseInsuficiente
+          ? `Base anterior insuficiente (${l.questoesAnterior}q; o mínimo é ${TENDENCIA_MIN_ANTERIOR}q).`
+          : "Sem base anterior para comparar.";
         return `
           <tr style="opacity:0.7;">
             <td>${escapeHtml(l.disciplinaNome)}</td>
+            <td style="color:var(--color-text-muted);">${l.baseInsuficiente ? `${formatPct(l.pctAnterior)} (${l.questoesAnterior}q)` : "—"}</td>
             <td>${formatPct(l.pctRecente)} (${l.questoesRecente ?? 0}q)</td>
-            <td colspan="2" style="color:var(--color-text-muted);">Sem base anterior para comparar — ainda não há questões suficientes.</td>
+            <td style="color:var(--color-text-muted);">${motivo}</td>
           </tr>
         `;
       }
@@ -793,8 +700,8 @@ function renderJanelaTendenciaDisciplina(linhas) {
       return `
         <tr>
           <td>${escapeHtml(l.disciplinaNome)}</td>
-          <td>${formatPct(l.pctRecente)} (${l.questoesRecente ?? 0}q)</td>
           <td>${formatPct(l.pctAnterior)} (${l.questoesAnterior ?? 0}q)</td>
+          <td>${formatPct(l.pctRecente)} (${l.questoesRecente ?? 0}q)</td>
           <td style="color:${cor};"><strong>${formatDeltaPct(l.delta)} — ${label}</strong></td>
         </tr>
       `;
@@ -802,101 +709,13 @@ function renderJanelaTendenciaDisciplina(linhas) {
     .join("");
   return `
     <div class="card" style="margin-bottom:24px;">
-      <h3 style="margin-top:0;">Tendência por Disciplina (recente vs. anterior)</h3>
-      <p style="color:var(--color-text-muted); margin-top:0;">Compara as ~100 questões mais recentes com as ~200 anteriores a essas — blocos separados, sem sobreposição. Diferença até 3 p.p. é tratada como estável.</p>
+      <h3 style="margin-top:0;">Tendência por Disciplina (anterior vs. recente)</h3>
+      <p style="color:var(--color-text-muted); margin-top:0;">Compara as ~200 questões anteriores com as ~100 mais recentes — blocos separados, sem sobreposição. Diferença até 3 p.p. é tratada como estável. Com menos de ${TENDENCIA_MIN_ANTERIOR} questões no bloco anterior a comparação não é feita.</p>
       <div style="overflow-x:auto;">
         <table class="data-table">
-          <tr><th>Disciplina</th><th>Recente</th><th>Anterior</th><th>Delta</th></tr>
+          <tr><th>Disciplina</th><th>Anterior</th><th>Recente</th><th>Delta</th></tr>
           ${rows}
         </table>
-      </div>
-    </div>
-  `;
-}
-
-// Cadernos que mais mudaram — janelas disjuntas de 20/60 questões desde
-// 02/08/2026. Com as janelas de disciplina (100/300) nenhum caderno tinha
-// base de comparação (o maior tem 80 questões), e os 44 apareciam com delta
-// 0,00: a seção inteira era ruído. Agora compara as últimas ~20 questões do
-// caderno com as ~40 anteriores; caderno sem esse histórico não entra.
-// 27/10/2026 — filtro de significância. Medido no acervo: das 9 linhas que o
-// card exibia, SETE tinham delta indistinguível de zero. O problema é
-// estrutural, não de azar: ordenar por delta seleciona justamente as amostras
-// menores, porque é nelas que o acaso produz os extremos. "Propriedades do
-// Concreto" aparecia com −13,3 p.p. comparando 20 questões contra SEIS.
-//
-// Teste: diferença de duas proporções. Mantém a linha só quando
-// |delta| > 1,96 x erro padrão da diferença. O que não passa não é escondido
-// em silêncio — o rodapé diz quantos ficaram de fora e por quê.
-function deltaSignificativo(l) {
-  const n1 = Number(l.questoesRecente || 0);
-  const n0 = Number(l.questoesAnterior || 0);
-  if (n1 < 1 || n0 < 1 || l.pctRecente == null || l.pctAnterior == null) return false;
-  const p1 = Number(l.pctRecente) / 100;
-  const p0 = Number(l.pctAnterior) / 100;
-  const se = Math.sqrt((p1 * (1 - p1)) / n1 + (p0 * (1 - p0)) / n0) * 100;
-  return Math.abs(Number(l.delta)) > 1.96 * se;
-}
-
-function renderJanelaTendenciaCaderno(dados) {
-  if (!dados || (dados.subindo.length === 0 && dados.caindo.length === 0)) return "";
-  const brutoSubindo = dados.subindo.length;
-  const brutoCaindo = dados.caindo.length;
-  dados = { subindo: dados.subindo.filter(deltaSignificativo), caindo: dados.caindo.filter(deltaSignificativo) };
-  const omitidos = brutoSubindo + brutoCaindo - dados.subindo.length - dados.caindo.length;
-  if (dados.subindo.length === 0 && dados.caindo.length === 0) {
-    return `
-    <div class="card" style="margin-bottom:24px;">
-      <h3 style="margin-top:0;">Cadernos que mais mudaram (recente vs. anterior)</h3>
-      <p style="color:var(--color-text-muted); margin:0;">
-        Nenhuma mudança se distingue do acaso. ${omitidos} caderno(s) tinham diferença entre as duas levas,
-        mas com o número de questões envolvido essa diferença é compatível com sorteio.
-        Para detectar uma mudança de 15 p.p. com confiança, são necessárias cerca de 40 questões em cada leva.
-      </p>
-    </div>`;
-  }
-  // Delta colorido com seta (04/08/2026, pedido do usuário). Mesma convenção
-  // já usada na Tendência por Disciplina e no widget de Metas: verde sobe,
-  // vermelho cai, cinza neutro. A seta acompanha a cor de propósito — cor
-  // sozinha não é acessível pra quem tem daltonismo, que é justamente o tipo
-  // mais comum (vermelho/verde).
-  const linha = (l) => {
-    const d = Number(l.delta);
-    const temDelta = l.delta != null && !Number.isNaN(d);
-    const cor = !temDelta || d === 0 ? "var(--color-text-muted)" : d > 0 ? "var(--color-success)" : "var(--color-error)";
-    const seta = !temDelta || d === 0 ? "" : d > 0 ? "▲ " : "▼ ";
-    return `
-    <tr>
-      <td>${escapeHtml(l.cadernoNome)}</td>
-      <td>${formatPct(l.pctRecente)} (${l.questoesRecente ?? 0}q)</td>
-      <td>${formatPct(l.pctAnterior)} (${l.questoesAnterior ?? 0}q)</td>
-      <td style="color:${cor}; white-space:nowrap;"><strong>${seta}${formatDeltaPct(l.delta)}</strong></td>
-    </tr>
-  `;
-  };
-  return `
-    <div class="card" style="margin-bottom:24px;">
-      <h3 style="margin-top:0;">Cadernos que mais mudaram (recente vs. anterior)</h3>
-      <p style="color:var(--color-text-muted); margin-top:0;">
-        Compara as últimas ~20 questões do caderno com as ~40 anteriores. Só aparecem as mudanças que
-        <strong>não se explicam por acaso</strong> — diferença maior que o erro amostral das duas levas.
-        ${omitidos > 0 ? `<strong>${omitidos}</strong> caderno(s) tinham delta aparente e ficaram de fora: com o número de questões envolvido, a diferença é compatível com sorteio.` : ""}
-      </p>
-      <div style="display:flex; gap:24px; flex-wrap:wrap;">
-        <div style="flex:1; min-width:280px; overflow-x:auto;">
-          <p style="margin:0 0 4px; color:var(--color-success); font-weight:600;">Maiores avanços</p>
-          <table class="data-table">
-            <tr><th>Caderno</th><th>Recente</th><th>Anterior</th><th>Delta</th></tr>
-            ${dados.subindo.map(linha).join("") || '<tr><td colspan="4">—</td></tr>'}
-          </table>
-        </div>
-        <div style="flex:1; min-width:280px; overflow-x:auto;">
-          <p style="margin:0 0 4px; color:var(--color-error); font-weight:600;">Maiores quedas</p>
-          <table class="data-table">
-            <tr><th>Caderno</th><th>Recente</th><th>Anterior</th><th>Delta</th></tr>
-            ${dados.caindo.map(linha).join("") || '<tr><td colspan="4">—</td></tr>'}
-          </table>
-        </div>
       </div>
     </div>
   `;
@@ -947,45 +766,43 @@ function renderRetencaoGeral(linhas) {
   `;
 }
 
-// Retenção por Caderno (28/07/2026 — substitui a versão por disciplina, que
-// continua no código como referência). Motivo da troca, decidido com o
-// usuário: agregar por disciplina somava faixas de cadernos diferentes e
-// descartava o nome, então dava pra ver que "AFO tem retenção ruim em 0-3
-// dias" sem saber em QUE caderno agir — e a média diluía extremos (LOA a 20%
-// desaparecia dentro da AFO inteira). Aqui cada linha é um reencontro real:
-// caderno + faixa de intervalo + acerto, do pior pro melhor.
-function renderRetencaoPorCaderno(linhas) {
-  if (!linhas || linhas.length === 0) {
+// Revisar agora (10/12/2026) — substitui "Cadernos que mais mudaram" e
+// "Retenção por Caderno", que comparavam blocos de 5 a 20 questões e mediam
+// mais ruído e regressão à média do que aprendizado. Aqui cada linha é um
+// caderno que você já estudou, com o motivo concreto para voltar a ele (mesma
+// regra da Fila de Revisão, tela /revisar). Só cadernos com 20+ questões.
+function renderRevisarAgora(itens) {
+  if (!itens || itens.length === 0) {
     return `
       <div class="card" style="margin-bottom:24px;">
-        <h3 style="margin-top:0;">Retenção por Caderno</h3>
-        <p style="color:var(--color-text-muted);">Nenhum reencontro registrado ainda — a retenção só aparece quando você volta a um caderno que já tinha estudado antes.</p>
+        <h3 style="margin-top:0;">Revisar agora</h3>
+        <p style="color:var(--color-text-muted); margin:0;">Nenhum caderno com 20+ questões tem motivo para revisão agora.</p>
       </div>
     `;
   }
-  const rows = linhas
-    .map((l) => {
-      // Vermelho abaixo de 50%: reencontrar e ainda errar metade indica que o
-      // conteúdo não foi aprendido na primeira passada, não que "esqueceu".
-      const cor = l.pct == null ? "var(--color-text-muted)" : l.pct < 50 ? "var(--color-error)" : l.pct < 70 ? "#b45309" : "var(--color-success)";
+  const rows = itens
+    .map((i) => {
+      const dias = i.diasSemEstudar == null ? "—" : i.diasSemEstudar === 0 ? "hoje" : `${i.diasSemEstudar}d`;
+      const motivos = i.motivos.slice(0, 3).map((m) => escapeHtml(m.texto)).join(" · ");
       return `
         <tr>
-          <td>${escapeHtml(l.cadernoNome)}</td>
-          <td style="font-size:12px; color:var(--color-text-muted);">${escapeHtml(l.disciplinaNome)}</td>
-          <td class="cel-centro">${escapeHtml(l.faixa)}</td>
-          <td class="cel-centro">${l.questoes}</td>
-          <td class="cel-centro" style="color:${cor}; font-weight:600;">${formatPct(l.pct)}</td>
+          <td>${escapeHtml(i.cadernoNome)}</td>
+          <td style="font-size:12px; color:var(--color-text-muted);">${escapeHtml(i.disciplinaNome || "—")}</td>
+          <td class="cel-centro">${i.questoes}</td>
+          <td class="cel-centro">${i.wilson == null ? "—" : formatPct(i.wilson)}</td>
+          <td class="cel-centro">${dias}</td>
+          <td style="font-size:12px;">${motivos}</td>
         </tr>
       `;
     })
     .join("");
   return `
     <div class="card" style="margin-bottom:24px;">
-      <h3 style="margin-top:0;">Retenção por Caderno</h3>
-      <p style="color:var(--color-text-muted); margin-top:0;">Só reencontros: cada linha é um caderno que você voltou a estudar, e quanto acertou nesse retorno. Ordenado do pior pro melhor — a primeira linha é onde agir. "Primeira vez" não entra aqui (é linha de base, não retenção).</p>
+      <h3 style="margin-top:0;">Revisar agora</h3>
+      <p style="color:var(--color-text-muted); margin-top:0;">Cadernos que você estudou (20+ questões) com motivo concreto para voltar: diagnóstico abaixo da meta, tema que cai muito na banca, erro em aberto ou tempo parado. Lista completa em <a href="#/revisar" data-revisar-link>Revisar</a>.</p>
       <div style="overflow-x:auto;">
-        <table class="data-table data-table--fixed" style="min-width:680px;">
-          <tr><th>Caderno</th><th style="width:18%;">Disciplina</th><th class="cel-centro" style="width:110px;">Intervalo</th><th class="cel-centro" style="width:90px;">Questões</th><th class="cel-centro" style="width:90px;">Acerto</th></tr>
+        <table class="data-table data-table--fixed" style="min-width:760px;">
+          <tr><th>Caderno</th><th style="width:16%;">Disciplina</th><th class="cel-centro" style="width:80px;">Questões</th><th class="cel-centro" style="width:80px;">Piso (Wilson)</th><th class="cel-centro" style="width:90px;">Último estudo</th><th>Motivos</th></tr>
           ${rows}
         </table>
       </div>

@@ -7,7 +7,7 @@
 //
 // Por que NÃO existe um "custo até dominar" calibrado no histórico dele:
 // verificado no banco em 04/08/2026 — dos 62 cadernos tocados, ZERO chegaram a
-// consolidado (Wilson>=80 com n>=30). Sem uma única observação de "quanto custa
+// consolidado (Wilson>=80 com n>=30, limite antigo; desde 10/12/2026 o limite é o parâmetro wilson_thresholds, hoje 70). Sem uma única observação de "quanto custa
 // consolidar", qualquer curva de custo seria chute. Então o modelo aqui mede
 // outra coisa, que É observável: quanto custa levar cada tópico até MASSA
 // CRÍTICA (n questões suficientes pra medição confiável). Isso é honesto e
@@ -167,7 +167,7 @@ export function calcularCapacidade({
   horasPorSemana,
   questoesPorHora,
   metaQuestoes = META_QUESTOES_PADRAO,
-  wilsonAlvo = 80,
+  wilsonAlvo = 70, // 10/12/2026: era 80; quem chama passa o parâmetro wilson_thresholds.consolidado
 }) {
   const horasDisponiveis = horizonteSemanas * horasPorSemana;
 
