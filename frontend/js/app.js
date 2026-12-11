@@ -3,7 +3,7 @@
 import { registerRoute, startRouter, navigate } from "./router.js";
 import { initAuth, guardRoute } from "./auth.js";
 import { renderLoginPage } from "./pages/loginPage.js";
-import { renderDashboardPage } from "./pages/dashboardPage.js?v=20261210c";
+import { renderDashboardPage } from "./pages/dashboardPage.js";
 import { renderCatalogPage } from "./pages/catalogPage.js";
 import { renderStudyFormPage } from "./pages/studyFormPage.js";
 import { renderSessionsPage } from "./pages/sessionsPage.js";

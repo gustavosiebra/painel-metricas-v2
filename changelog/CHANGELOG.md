@@ -223,4 +223,5 @@ Critérios de aceite verificados com SQL real (transações revertidas, nenhum d
 - Dashboard mobile: KPIs 2x2 acima e calendário abaixo em coluna única.
 - Calendário: eventos feitos (taxados) saem da lista; ficam só como ponto cinza no dia.
 - KPIs do Dashboard com estrutura idêntica (título, número, linha de apoio) para alinhar em qualquer tela.
-- Cache: parâmetro ?v= em CSS e módulos do Dashboard para o celular baixar a versão nova.
+- Cache: o deploy já injeta ?v=<sha>; ?v= manual revertido.
+- docs/regras-de-trabalho.md: regra do ?v= (cache no celular), commit e cuidados com o banco.
