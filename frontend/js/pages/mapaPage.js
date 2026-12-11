@@ -258,7 +258,7 @@ function montar({ exam, config: cfg, diagPorNome, porDisc }) {
 
   // ---- 6. horas fora do edital (vivo) ----
   const fora = [...porDisc.entries()]
-    .filter(([n, v]) => n !== SEM_DISC && !discsEdital.has(n) && v.horasTotal > 0)
+    .filter(([n, v]) => n !== SEM_DISC && !discsEdital.has(n) && !(cfg.horas.ignorar || []).includes(n) && v.horasTotal > 0)
     .sort((a, b) => b[1].horasTotal - a[1].horasTotal);
   const hf = fora.reduce((a, [, v]) => a + v.horasTotal, 0);
   const hd = [...discsEdital].reduce((a, n) => a + hDisc(n), 0);

@@ -973,3 +973,18 @@
 .cal-item--feito { opacity: .55; }
 .cal-item--feito strong { text-decoration: line-through; }
 .cal-dia { min-height: 34px; }
+
+/* Altura única do bloco do topo (10/12/2026): KPIs e calendário com a mesma altura;
+   a lista de eventos rola dentro do calendário. */
+.dash-topo { --topo-altura: 340px; height: var(--topo-altura); }
+.dash-topo .kpi-grid { grid-template-rows: repeat(2, minmax(0, 1fr)); height: 100%; }
+.dash-topo .kpi-card { justify-content: flex-start; padding: var(--spacing-2); gap: 4px; }
+.dash-topo .kpi-card__label { min-height: 32px; display: flex; align-items: center; justify-content: center; margin: 0; }
+.dash-topo .kpi-card__value { min-height: 46px; display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap; }
+.dash-topo .kpi-card > p:nth-child(3) { margin: 0; }
+.dash-topo .cal-card { height: 100%; overflow: hidden; box-sizing: border-box; }
+.dash-topo .cal-grid { height: 100%; }
+.dash-topo .cal-dir { display: flex; flex-direction: column; min-height: 0; }
+.dash-topo .cal-lista { flex: 1; min-height: 0; overflow-y: auto; max-height: none; padding-right: 4px; }
+@media (max-width: 900px) { .dash-topo { height: auto; } .dash-topo .kpi-grid { height: auto; } .dash-topo .cal-card { height: 420px; } }
+.dash-topo .kpi-card__value { min-height: 70px; align-items: flex-start; align-content: flex-start; padding-top: 6px; box-sizing: border-box; }

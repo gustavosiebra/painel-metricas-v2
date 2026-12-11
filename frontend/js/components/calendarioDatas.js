@@ -42,12 +42,12 @@ export async function montarCalendario(root) {
   }
 
   // Lateral mostra só o mês exibido (10/12/2026, pedido do usuário); feitos ficam
-  // na lista, esmaecidos. Clicar num dia filtra dentro do mês.
+  // na lista, esmaecidos; eventos que já passaram não aparecem na lista (só como ponto no dia). Clicar num dia filtra dentro do mês.
   function doMes() {
     const ini = iso(ref);
     const fim = iso(new Date(ref.getFullYear(), ref.getMonth() + 1, 0));
     const lista = ativos()
-      .filter((e) => e.date <= fim && (e.dateEnd || e.date) >= ini)
+      .filter((e) => e.date <= fim && (e.dateEnd || e.date) >= ini && (e.dateEnd || e.date) >= hoje)
       .sort((a, b) => a.date.localeCompare(b.date));
     return diaSel ? lista.filter((e) => e.date === diaSel || e.dateEnd === diaSel) : lista;
   }
