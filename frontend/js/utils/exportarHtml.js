@@ -46,6 +46,14 @@ export async function exportarHtml(alvo, { titulo, arquivo, remover = [], mostra
     });
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
   }
+  // Gráfico recém-mostrado ainda está animando (barras em crescimento a partir de zero):
+  // para a animação e redesenha no estado final antes de capturar.
+  alvo.querySelectorAll("canvas").forEach((cv) => {
+    try {
+      const g = window.Chart?.getChart(cv);
+      if (g) { g.stop(); g.update("none"); g.render(); }
+    } catch { /* ignora */ }
+  });
 
   const clone = alvo.cloneNode(true);
 

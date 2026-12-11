@@ -229,3 +229,4 @@ Critérios de aceite verificados com SQL real (transações revertidas, nenhum d
 - Mapa: botão Exportar HTML (arquivo único, CSS embutido, vetorial).
 - Exportar HTML padronizado: Dashboard (substitui Exportar Imagem) e Mapa usam utils/exportarHtml.js (CSS embutido, gráficos como imagem, sem scripts).
 - Exportar HTML: gráfico de Questões (escondido no toggle) agora sai desenhado; botão do Mapa na mesma linha do seletor, seletor estilizado.
+- Exportar HTML: para a animação dos gráficos antes de capturar (barras do gráfico de Questões saíam vazias).
