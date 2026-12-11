@@ -220,3 +220,4 @@ Critérios de aceite verificados com SQL real (transações revertidas, nenhum d
 - Cronograma de Boa Viagem substituído pelo retificado (Aditivo 01: inscrição até 17/12, boleto até 18/12, prova 17/01/2027, gabaritos, títulos, resultado) e Curitiba carregado do Anexo III do Edital Normativo 5/2026 (migration 20261210181000). Calendário lista só os eventos do mês exibido; KPIs coloridos; Configurações agrupadas em blocos.
 - Mapa do Maranhão: horas de Edificações ignoradas na seção 6 (config horas.ignorar; migration 20261210182000).
 - Dashboard: topo com altura fixa (KPIs alinhados e calendário do mesmo tamanho); lista rola; eventos passados saem da lista.
+- Dashboard mobile: KPIs 2x2 acima e calendário abaixo em coluna única.

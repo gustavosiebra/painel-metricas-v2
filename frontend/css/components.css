@@ -988,3 +988,14 @@
 .dash-topo .cal-lista { flex: 1; min-height: 0; overflow-y: auto; max-height: none; padding-right: 4px; }
 @media (max-width: 900px) { .dash-topo { height: auto; } .dash-topo .kpi-grid { height: auto; } .dash-topo .cal-card { height: 420px; } }
 .dash-topo .kpi-card__value { min-height: 70px; align-items: flex-start; align-content: flex-start; padding-top: 6px; box-sizing: border-box; }
+
+/* Mobile (10/12/2026): KPIs 2x2 em cima, calendário embaixo, tudo em coluna única.
+   Fica no fim do arquivo para vencer as regras de desktop acima. */
+@media (max-width: 900px) {
+  .dash-topo { grid-template-columns: minmax(0, 1fr); height: auto; }
+  .dash-topo .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: none; height: auto; }
+  .dash-topo .kpi-card { min-height: 120px; }
+  .dash-topo .cal-card { height: auto; overflow: visible; }
+  .dash-topo .cal-grid { grid-template-columns: minmax(0, 1fr); height: auto; }
+  .dash-topo .cal-lista { max-height: 320px; flex: none; }
+}
