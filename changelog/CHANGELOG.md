@@ -234,3 +234,4 @@ Critérios de aceite verificados com SQL real (transações revertidas, nenhum d
 - Histórico: tabelas de comparativo com colunas de largura fixa (alinhadas entre si).
 - Histórico: coluna Bruto nos comparativos e legenda do Wilson (limite inferior 90%).
 - docs/regras-de-trabalho.md: formato do comando de commit (barras normais).
+- 2026-12-11: TEC FCC 2020-2026 (6.021 q) aplicado ao Maranhao: exam_topics.tec_count e Mapa (migration 20261211190000).

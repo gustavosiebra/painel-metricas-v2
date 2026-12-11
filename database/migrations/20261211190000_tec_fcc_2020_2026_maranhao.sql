@@ -1,0 +1,19 @@
+-- TEC FCC 2020-2026 (6.021 q): tec_count e Mapa do Maranhao
+update exam_topics set tec_count=v.n from (values (1,22),(2,21),(3,29),(4,25),(5,2),(6,1),(7,3),(8,1),(9,0),(10,57),(11,15),(12,6),(13,11),(14,18),(15,6),(16,5),(17,0),(18,24),(19,33),(20,1),(21,37),(22,770),(23,228),(24,259),(25,110),(26,111),(27,103),(28,141),(29,89),(30,79),(31,29),(32,15),(33,83),(34,42),(35,29),(36,66),(37,75),(38,109),(39,17),(40,53),(41,30),(42,25),(43,43),(44,22),(45,57),(46,42),(47,29),(48,27),(49,29),(50,20),(51,17),(52,190),(53,0),(54,0),(55,0),(56,0),(57,0),(58,0)) v(pos,n) where exam_topics.exam_id='5cec16fa-6125-488b-83ad-3d4fda27366f' and exam_topics.position=v.pos;
+do $$
+declare r record; c jsonb;
+begin
+select config into c from exam_map_config where exam_id='5cec16fa-6125-488b-83ad-3d4fda27366f';
+for r in select * from (values (0,0,0,22),(0,0,1,21),(0,0,2,29),(0,0,3,25),(0,0,4,2),(0,0,5,1),(0,0,6,3),(0,0,7,1),(0,0,8,0),(0,1,0,57),(0,1,1,15),(0,1,2,6),(0,1,3,11),(0,1,4,18),(0,1,5,6),(0,1,6,5),(0,1,7,0),(0,2,0,24),(0,2,1,33),(0,3,0,1),(1,0,0,37),(1,0,1,770),(1,0,2,228),(1,0,3,259),(1,0,4,110),(1,0,5,111),(1,0,6,103),(1,0,7,141),(1,0,8,89),(1,0,9,79),(1,0,10,29),(1,0,11,15),(1,1,0,83),(1,1,1,42),(1,1,2,29),(1,1,3,66),(1,1,4,75),(1,1,5,109),(1,1,6,17),(1,2,0,53),(1,2,1,30),(1,2,2,25),(1,2,3,43),(1,2,4,22),(1,3,0,57),(1,3,1,42),(1,3,2,29),(1,3,3,27),(1,3,4,29),(1,3,5,20),(1,3,6,17),(1,3,7,190),(1,4,0,0),(1,4,1,0),(1,4,2,0),(1,4,3,0),(1,4,4,0),(1,4,5,0)) v(s,g,i,n) loop
+  c := jsonb_set(c, array['secoes',r.s::text,'grupos',r.g::text,'itens',r.i::text,'n'], to_jsonb(r.n));
+end loop;
+c := jsonb_set(c,'{secoes,0,den}','280');
+c := jsonb_set(c,'{secoes,1,den}','2976');
+c := jsonb_set(c,'{secoes,0,col3}',to_jsonb('Quanto a banca cobra (TEC FCC 2020–2026, 280 q específicas)'::text));
+c := jsonb_set(c,'{secoes,1,col3}',to_jsonb('Quanto a banca cobra (TEC FCC 2020–2026, 2.976 q gerais)'::text));
+c := jsonb_set(c,'{sub}',to_jsonb('Prova 04/04/2027. Fontes: Edital 01/2026 (Anexo V), incidência TEC FCC 2020–2026 (11/12/2026, 6.021 q) e painel. Cinza = sem dado.'::text));
+c := jsonb_set(c,'{top}',$j${"esq": {"t": "Específicas (dentro do edital)", "den": 280, "rows": [["Composições de custos, quantitativos, Curva ABC", 57], ["Alteração de contratos (Lei 14.133, arts. 124-136)", 33], ["Controle interno (CF, municipal)", 29], ["Controle externo: TCU, TCEs/TCMs", 25], ["Definições (art. 6º, Lei 14.133)", 24], ["Fundamentos e tipos de auditoria", 22], ["Normas intern. de CI e riscos (COSO, Intosai)", 21], ["PERT-CPM", 18], ["BDI e encargos sociais", 15], ["Cronograma, Gantt, Curva S", 11]]}, "dir": {"t": "Gerais (dentro do edital)", "den": 2976, "rows": [["Interpretação de textos (LP)", 770], ["Coesão e conectivos (LP)", 259], ["Reescrita de frases (LP)", 228], ["LGPD, IA e governo digital (Info)", 190], ["Figuras de linguagem (LP)", 141], ["Tempos e modos verbais (LP)", 111], ["Concordância (LP)", 110], ["Estatística: posição e dispersão (Mat)", 109], ["Pontuação (LP)", 103], ["Vozes do verbo (LP)", 89]]}, "nota": "Estatística (posição e dispersão) e LGPD/IA entram pelos itens literais do edital; a contagem de IA inclui machine learning técnico, possivelmente acima do que a prova cobra."}$j$::jsonb);
+c := jsonb_set(c,'{fora,single}',$j$[{"a": "Auditoria independente (NBC TA: evidência, testes, amostragem, fraude, materialidade)", "n": 151}, {"a": "Lei 14.133 além do art. 6º e das alterações contratuais (licitações, contratação direta, contratos)", "n": 303}, {"a": "Auditoria interna (NBC TI 01, IIA)", "n": 31}, {"a": "Equações de 1º grau (Matemática)", "n": 92}, {"a": "Análise combinatória (Matemática)", "n": 29}, {"a": "Sistemas lineares (Matemática)", "n": 23}]$j$::jsonb);
+c := jsonb_set(c,'{cards,1,d}',to_jsonb('Geo/Hist. MA e Inglês: só 4 questões no TEC; Auditoria: itens 5-9 com 0-3'::text));
+update exam_map_config set config=c where exam_id='5cec16fa-6125-488b-83ad-3d4fda27366f';
+end $$;
