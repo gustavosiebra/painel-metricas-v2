@@ -226,3 +226,4 @@ Critérios de aceite verificados com SQL real (transações revertidas, nenhum d
 - Cache: o deploy já injeta ?v=<sha>; ?v= manual revertido.
 - docs/regras-de-trabalho.md: regra do ?v= (cache no celular), commit e cuidados com o banco.
 - Mapa no celular: sem rolagem lateral (tabelas à largura da tela, barras ocultas, cards em 2 colunas).
+- Mapa: botão Exportar HTML (arquivo único, CSS embutido, vetorial).
