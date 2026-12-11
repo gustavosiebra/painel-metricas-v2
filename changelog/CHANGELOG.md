@@ -231,3 +231,4 @@ Critérios de aceite verificados com SQL real (transações revertidas, nenhum d
 - Exportar HTML: gráfico de Questões (escondido no toggle) agora sai desenhado; botão do Mapa na mesma linha do seletor, seletor estilizado.
 - Exportar HTML: para a animação dos gráficos antes de capturar (barras do gráfico de Questões saíam vazias).
 - Histórico: removido o bloco Transferência entre Concursos (view e serviço mantidos).
+- Histórico: tabelas de comparativo com colunas de largura fixa (alinhadas entre si).

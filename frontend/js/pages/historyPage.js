@@ -142,7 +142,8 @@ export async function renderHistoryPage(container) {
       .join("");
     return `
       <div style="overflow-x:auto;">
-        <table class="data-table">
+        <table class="data-table data-table--fixed">
+          <colgroup><col style="width:56%"><col style="width:22%"><col style="width:22%"></colgroup>
           <tr><th>Nome</th><th>Wilson</th><th>Questões</th></tr>
           ${trs}
         </table>
