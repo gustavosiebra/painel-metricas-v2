@@ -44,6 +44,22 @@ const CSS = `
 .mapa .sel{display:flex;gap:8px;align-items:center;margin:0 0 14px;flex-wrap:wrap}
 .mapa .sel select{max-width:100%}
 @media(max-width:720px){.mapa .two{grid-template-columns:1fr}.mapa .card .v{font-size:20px}}
+/* Celular (10/12/2026): sem rolagem lateral, como nas demais páginas. Tabelas encolhem
+   à largura da tela (texto quebra), barras somem (ficam só os números) e fontes diminuem. */
+@media(max-width:600px){
+.mapa{overflow-x:hidden;max-width:100%}
+.mapa .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+.mapa .card{min-width:0;overflow-wrap:anywhere}
+.mapa .tw{overflow-x:visible}
+.mapa .tw table{min-width:0!important;width:100%;table-layout:auto}
+.mapa th,.mapa td{padding:4px 5px;font-size:11.5px;overflow-wrap:anywhere;word-break:break-word}
+.mapa th{font-size:10.5px}
+.mapa .bar{display:none}
+.mapa .it{width:auto}
+.mapa h2{font-size:15px}
+.mapa h1{font-size:19px}
+.mapa .sel select{width:100%}
+}
 `;
 
 export async function renderMapaPage(container) {

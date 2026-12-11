@@ -225,3 +225,4 @@ Critérios de aceite verificados com SQL real (transações revertidas, nenhum d
 - KPIs do Dashboard com estrutura idêntica (título, número, linha de apoio) para alinhar em qualquer tela.
 - Cache: o deploy já injeta ?v=<sha>; ?v= manual revertido.
 - docs/regras-de-trabalho.md: regra do ?v= (cache no celular), commit e cuidados com o banco.
+- Mapa no celular: sem rolagem lateral (tabelas à largura da tela, barras ocultas, cards em 2 colunas).
