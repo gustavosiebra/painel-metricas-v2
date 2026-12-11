@@ -47,7 +47,7 @@ export async function montarCalendario(root) {
     const ini = iso(ref);
     const fim = iso(new Date(ref.getFullYear(), ref.getMonth() + 1, 0));
     const lista = ativos()
-      .filter((e) => e.date <= fim && (e.dateEnd || e.date) >= ini && (e.dateEnd || e.date) >= hoje)
+      .filter((e) => e.status === "pendente" && e.date <= fim && (e.dateEnd || e.date) >= ini && (e.dateEnd || e.date) >= hoje)
       .sort((a, b) => a.date.localeCompare(b.date));
     return diaSel ? lista.filter((e) => e.date === diaSel || e.dateEnd === diaSel) : lista;
   }

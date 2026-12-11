@@ -221,3 +221,4 @@ Critérios de aceite verificados com SQL real (transações revertidas, nenhum d
 - Mapa do Maranhão: horas de Edificações ignoradas na seção 6 (config horas.ignorar; migration 20261210182000).
 - Dashboard: topo com altura fixa (KPIs alinhados e calendário do mesmo tamanho); lista rola; eventos passados saem da lista.
 - Dashboard mobile: KPIs 2x2 acima e calendário abaixo em coluna única.
+- Calendário: eventos feitos (taxados) saem da lista; ficam só como ponto cinza no dia.
