@@ -222,3 +222,4 @@ Critérios de aceite verificados com SQL real (transações revertidas, nenhum d
 - Dashboard: topo com altura fixa (KPIs alinhados e calendário do mesmo tamanho); lista rola; eventos passados saem da lista.
 - Dashboard mobile: KPIs 2x2 acima e calendário abaixo em coluna única.
 - Calendário: eventos feitos (taxados) saem da lista; ficam só como ponto cinza no dia.
+- KPIs do Dashboard com estrutura idêntica (título, número, linha de apoio) para alinhar em qualquer tela.

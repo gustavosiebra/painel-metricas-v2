@@ -999,3 +999,10 @@
   .dash-topo .cal-grid { grid-template-columns: minmax(0, 1fr); height: auto; }
   .dash-topo .cal-lista { max-height: 320px; flex: none; }
 }
+
+/* KPIs idênticos (10/12/2026): título, número e linha de apoio com alturas fixas,
+   para os 4 cartões ficarem alinhados no desktop e no celular. */
+.dash-topo .kpi-card { justify-content: center; gap: 0; }
+.dash-topo .kpi-card__label { min-height: 34px; }
+.dash-topo .kpi-card__value { min-height: 44px; padding-top: 0; align-items: center; align-content: center; flex-wrap: nowrap; }
+.dash-topo .kpi-card__sub { min-height: 26px; margin: 2px 0 0; display: flex; align-items: center; justify-content: center; }

@@ -351,7 +351,7 @@ function renderVisaoGeral(kpis, produtividadeVitalicia, produtividadeRecente, ja
   const diagBadge = diag ? renderBadge(diag.classificacao) : "";
 
   const subvitalicio = (valor) =>
-    `<p style="font-size:11px; color:var(--color-text-muted); margin:2px 0 0;">vitalício: ${valor == null ? "—" : `${valor}/h`}</p>`;
+    `<p class="kpi-card__sub" style="font-size:11px; color:var(--color-text-muted);">vitalício: ${valor == null ? "—" : `${valor}/h`}</p>`;
 
   // Ordem esquerda->direita (13/07/2026, pedido do usuário): Desempenho
   // geral, Questões resolvidas, Horas estudadas, Disciplinas em estudo,
@@ -360,15 +360,18 @@ function renderVisaoGeral(kpis, produtividadeVitalicia, produtividadeRecente, ja
   const cartoesKpi = `
     <div class="kpi-card">
       <p class="kpi-card__label">Desempenho geral</p>
-      <p class="kpi-card__value">${diagLabel} ${diagBadge}</p>
+      <p class="kpi-card__value">${diagLabel}</p>
+      <p class="kpi-card__sub">${diagBadge}</p>
     </div>
     <div class="kpi-card">
       <p class="kpi-card__label">Questões resolvidas</p>
       <p class="kpi-card__value">${kpis.questoesResolvidas}</p>
+      <p class="kpi-card__sub"></p>
     </div>
     <div class="kpi-card">
       <p class="kpi-card__label">Horas estudadas</p>
       <p class="kpi-card__value">${kpis.horasTotais}h</p>
+      <p class="kpi-card__sub"></p>
     </div>
     <div class="kpi-card" title="Últimos ${janelaDias} dias">
       <p class="kpi-card__label">Acertos por hora (${janelaDias}d)</p>
