@@ -771,7 +771,7 @@
    espremer os cartões em telas estreitas. */
 .kpi-grid {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 200px));
+  grid-template-columns: repeat(3, minmax(0, 220px));
   justify-content: center;
   gap: var(--spacing-3);
   margin-bottom: var(--spacing-4);
@@ -779,11 +779,12 @@
 
 @media (max-width: 900px) {
   .kpi-grid {
-    grid-template-columns: repeat(2, minmax(0, 200px));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
-/* 16/07/2026 — revisão: 1 coluna só (tentativa anterior) resolvia o overflow
+/* 10/12/2026 — 6 cartões em 3 colunas x 2 fileiras, centralizado (pedido do usuário); abaixo de 480px, 2 colunas.
+   16/07/2026 — revisão: 1 coluna só (tentativa anterior) resolvia o overflow
    mas o usuário prefere manter 2 colunas sempre, mesmo em tela estreita
    (10 cartões = 5 fileiras de 2, não 10 fileiras de 1). O problema nunca foi
    o número de colunas — foi minmax(0,200px), que trava um TETO fixo de 200px
@@ -900,3 +901,75 @@
     justify-content: center;
   }
 }
+
+/* Dashboard 10/12/2026 — KPIs 2x2 ao lado do calendário "Datas importantes". */
+.dash-topo {
+  display: grid;
+  grid-template-columns: minmax(0, 360px) minmax(0, 1fr);
+  gap: var(--spacing-3);
+  margin-bottom: var(--spacing-4);
+  align-items: stretch;
+}
+.dash-topo .kpi-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-bottom: 0;
+  align-content: stretch;
+}
+@media (max-width: 900px) {
+  .dash-topo { grid-template-columns: 1fr; }
+}
+.cal-card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius); padding: var(--spacing-3); }
+.cal-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--spacing-4); }
+@media (max-width: 640px) { .cal-grid { grid-template-columns: 1fr; } }
+.cal-titulo { margin: 0 0 8px; font-size: 13px; letter-spacing: .08em; color: #dc3a52; }
+.cal-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.cal-nav button { background: none; border: 0; font-size: 20px; cursor: pointer; color: var(--color-text-muted); }
+.cal-sem, .cal-dias { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; }
+.cal-sem span { font-size: 11px; font-weight: 700; color: var(--color-text-muted); padding: 4px 0; }
+.cal-dia { background: none; border: 1px solid transparent; border-radius: 8px; padding: 4px 0; min-height: 40px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; font: inherit; color: var(--color-text-muted); }
+.cal-dia b { font-weight: 600; font-size: 13px; }
+.cal-dia--ev b { color: var(--color-text); }
+.cal-dia--multi { background: #f4f6fa; }
+.cal-dia--hoje { border-color: #dc3a52; color: #dc3a52; }
+.cal-dia--sel { background: #e6f1f5; border-color: #1296b0; }
+.cal-pontos { display: flex; gap: 2px; min-height: 6px; }
+.cal-pontos i, .cal-item > i { width: 6px; height: 6px; border-radius: 50%; display: inline-block; }
+.cal-minha { width: 100%; margin-bottom: 8px; }
+.cal-form { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
+.cal-sub { margin: 4px 0; font-size: 11px; font-weight: 700; color: var(--color-text-muted); }
+.cal-lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; max-height: 300px; overflow-y: auto; }
+.cal-item { display: flex; gap: 8px; align-items: flex-start; }
+.cal-item > i { margin-top: 6px; flex: none; }
+.cal-item__txt { flex: 1; min-width: 0; font-size: 13px; display: flex; flex-direction: column; }
+.cal-item__txt small { color: var(--color-text-muted); }
+.cal-aviso { font-size: 11px; color: #b45309; font-weight: 600; }
+.cal-ok { background: none; border: 1px solid var(--color-border); border-radius: 6px; cursor: pointer; color: var(--color-text-muted); }
+.cal-vazio { color: var(--color-text-muted); font-size: 13px; }
+
+/* Configurações (10/12/2026): parâmetros agrupados por assunto, 2 colunas. */
+.card--param { max-width: 920px; }
+.card--param form.param-form { max-width: none; display: flex; flex-direction: column; gap: var(--spacing-3); }
+.param-grupo { border: 1px solid var(--color-border); border-radius: var(--radius); padding: var(--spacing-3); margin: 0; }
+.param-grupo legend { font-weight: 700; padding: 0 6px; color: var(--color-primary); }
+.param-desc { margin: 0 0 var(--spacing-2); font-size: 12px; color: var(--color-text-muted); }
+.param-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--spacing-2) var(--spacing-3); }
+.param-grid .form-field { margin: 0; }
+.param-grid .form-field label { display: block; min-height: 2.6em; font-size: 12px; }
+@media (max-width: 640px) { .param-grid { grid-template-columns: 1fr; } }
+.card--param .bucket-row { display: grid; grid-template-columns: 110px minmax(0, 1fr) auto; gap: 8px; margin-bottom: 8px; align-items: center; }
+
+/* KPIs coloridos do Dashboard (mesma paleta do Mapa). */
+.dash-topo .kpi-card { border-top: 4px solid var(--kpi-cor, #1f3864); }
+.dash-topo .kpi-card:nth-child(1) { --kpi-cor: #1f3864; }
+.dash-topo .kpi-card:nth-child(2) { --kpi-cor: #1296b0; }
+.dash-topo .kpi-card:nth-child(3) { --kpi-cor: #e5a50a; }
+.dash-topo .kpi-card:nth-child(4) { --kpi-cor: #2f9e63; }
+.dash-topo .kpi-card:nth-child(2) .kpi-card__value { color: #1296b0; }
+.dash-topo .kpi-card:nth-child(3) .kpi-card__value { color: #b7791f; }
+.dash-topo .kpi-card:nth-child(4) .kpi-card__value { color: #2f9e63; }
+.dash-topo { grid-template-columns: minmax(0, 340px) minmax(0, 1fr); }
+.dash-topo .kpi-card { min-height: 0; padding: var(--spacing-2); }
+.cal-lista { max-height: none; }
+.cal-item--feito { opacity: .55; }
+.cal-item--feito strong { text-decoration: line-through; }
+.cal-dia { min-height: 34px; }

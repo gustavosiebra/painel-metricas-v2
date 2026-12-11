@@ -2,6 +2,7 @@
 // Média Móvel Semanal. Consome as views/funções analíticas da Fase 5; nenhum
 // cálculo estatístico é refeito aqui (TEC-006).
 
+import { htmlCalendarioBase, montarCalendario } from "../components/calendarioDatas.js";
 import { renderNavbar, wireNavbar } from "../components/navbar.js";
 import { navigate } from "../router.js";
 import { getState } from "../state.js";
@@ -223,6 +224,8 @@ export async function renderDashboardPage(container) {
     ${renderRevisarAgora(revisarAgora)}
   `;
 
+  montarCalendario(content);
+
   // Cards de Situação clicáveis (05/07/2026) — levam pra Prioridade já
   // filtrada pela classificação clicada (ver renderVisaoGeral).
   content.querySelectorAll("[data-situacao-link]").forEach((el) => {
@@ -367,19 +370,10 @@ function renderVisaoGeral(kpis, produtividadeVitalicia, produtividadeRecente, ja
       <p class="kpi-card__label">Horas estudadas</p>
       <p class="kpi-card__value">${kpis.horasTotais}h</p>
     </div>
-    <div class="kpi-card">
-      <p class="kpi-card__label">Disciplinas em estudo (${kpis.janelaDias}d)</p>
-      <p class="kpi-card__value">${kpis.disciplinasEmJanela} <span style="font-size:14px; font-weight:400; color:var(--color-text-muted);">de ${kpis.disciplinasComSessao}</span></p>
-    </div>
     <div class="kpi-card" title="Últimos ${janelaDias} dias">
       <p class="kpi-card__label">Acertos por hora (${janelaDias}d)</p>
       <p class="kpi-card__value">${produtividadeRecente.eficienciaEstrita == null ? "—" : `${produtividadeRecente.eficienciaEstrita}/h`}</p>
       ${subvitalicio(produtividadeVitalicia.eficienciaEstrita)}
-    </div>
-    <div class="kpi-card" title="Últimos ${janelaDias} dias">
-      <p class="kpi-card__label">Questões por hora (${janelaDias}d)</p>
-      <p class="kpi-card__value">${produtividadeRecente.produtividade == null ? "—" : `${produtividadeRecente.produtividade}/h`}</p>
-      ${subvitalicio(produtividadeVitalicia.produtividade)}
     </div>
   `;
 
@@ -402,7 +396,10 @@ function renderVisaoGeral(kpis, produtividadeVitalicia, produtividadeRecente, ja
           })
           .join("");
 
-  return `<div class="kpi-grid">${cartoesKpi}${cartoesSituacao}</div>`;
+  // Situação dos cadernos saiu do Dashboard (10/12/2026, pedido do usuário: não acrescenta).
+  // 4 KPIs em 2x2 ao lado do calendário de datas (10/12/2026, pedido do usuário).
+  return `<div class="dash-topo"><div class="kpi-grid">${cartoesKpi}</div>${htmlCalendarioBase()}</div>`;
+
 }
 
 // Metas de Estudo Semanal (13/07/2026, pedido do usuário) — barra de

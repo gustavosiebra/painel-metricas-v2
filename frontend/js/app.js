@@ -15,6 +15,7 @@ import { renderErrorsPage } from "./pages/errorsPage.js";
 import { renderSimuladosPage } from "./pages/simuladosPage.js";
 import { renderFilaPage } from "./pages/filaPage.js";
 import { renderEditalPage } from "./pages/editalPage.js";
+import { renderMapaPage } from "./pages/mapaPage.js";
 
 // "/pesos" removido em 05/07/2026 — Peso virou sub-aba dentro de Catálogo
 // (catalogPage.js). weightPage.js fica no repo sem uso, sem risco.
@@ -27,6 +28,7 @@ registerRoute("/sessoes", renderSessionsPage);
 registerRoute("/erros", renderErrorsPage);
 registerRoute("/simulados", renderSimuladosPage);
 registerRoute("/revisar", renderFilaPage);
+registerRoute("/mapa", renderMapaPage);
 registerRoute("/edital", renderEditalPage);
 registerRoute("/historico", renderHistoryPage);
 registerRoute("/parametros", renderParametersPage);

@@ -2,6 +2,14 @@
 
 ## [Não lançado]
 
+### Mapa ao vivo, vínculo de disciplinas e carga de editais (10/12/2026)
+
+- Nova tela **Mapa** (`/mapa`, `mapaPage.js`) com a mesma estrutura e visual dos Mapas em HTML. Parte curada (textos, edital verticalizado, TEC, pendências) em `exam_map_config` (JSON por concurso, gerado por `Concursos/2027/_mapa_gerador/exportar_config_mapa.py`); parte viva (nível no painel, horas, questões da banca única, dias até a prova) vem do banco. Seletor de concurso dentro do Mapa; concursos já realizados não aparecem. Banca única e multibanca nunca se somam.
+- Menu: "Revisar" saiu (rota `/revisar` e "Revisar agora" do Dashboard continuam), "Erros" saiu de Registros, sub-aba "Conteúdo" do Edital oculta. Rotas e dados intactos.
+- Dashboard: layout dos cartões mantido como antes; cartões de Situação dos cadernos retirados. O seletor global de concurso foi testado e removido a pedido.
+- Ajustes do mesmo dia: cartões do Dashboard em 3 colunas centralizadas; Nova Sessão só lista concursos ativos e futuros; banca atribuída a 12 sessões (simulados, provas e cadernos de erros) a partir do concurso; Maranhão sem Edificações (Anexo V não lista); 142 vínculos tópico x caderno em Boa Viagem (migrations `...174000`, `...175000`, `...176000`). Depois: 105 vínculos tópico x caderno no Maranhão (`...177000`); Comparativo por Banca inclui multibanca (`...178000`); Edital só lista concursos ativos e futuros; data de Boa Viagem corrigida para 17/01/2027.
+- Migrations: `20261210170000_carga_edital_boa_viagem_maranhao.sql` (117 tópicos), `20261210171000_exam_topics_grupo_tec.sql`, `20261210172000_vinculo_disciplinas_e_inativa_curitiba.sql` (pesos: específicas = alto, gerais = baixo; Curitiba, Contagem e SP Águas inativos) e `20261210173000_exam_map_config.sql`.
+
 ### Dashboard — revisão de métricas (10/12/2026)
 - Limites Wilson: consolidado 80 -> 70 e atenção 60 -> 55 (migration 20261210150000). Com 80 de piso, exigia ~83% de acerto bruto; nenhuma disciplina podia ser consolidada. Resultado: 3 consolidadas, 11 em atenção, 2 críticas. Calibragem sobre a distribuição do usuário, não meta de aprovação.
 - "Disciplinas em estudo" passa a mostrar as disciplinas com sessão na janela de 28 dias ("7 de 16").
@@ -201,3 +209,12 @@ Critérios de aceite verificados com SQL real (transações revertidas, nenhum d
 - 60 dos 80 commits (todos anteriores a 19/07) têm só título, sem corpo explicativo, e 52 não seguem `tipo(escopo):`. Não serão reescritos.
 - `weightPage.js` e `adminDictionaryPage.js` permanecem no repositório sem uso (rotas removidas), sem risco.
 - Correção do campo de data no iOS (`-webkit-appearance:none`) segue **sem validação em dispositivo real**.
+
+- Comparativo por Banca: sessões com várias bancas somam na linha "Multibanca" existente (sem linha nova). Edital: select mostra só nome do concurso.
+
+### Calendário de datas e menu enxuto (10/12/2026)
+- Dashboard: KPIs reduzidos a 4 (Desempenho geral, Questões resolvidas, Horas estudadas, Acertos por hora) em 2x2, ao lado do calendário "Datas importantes" (pontos por evento, dias com 2+ eventos destacados, aviso "perto de outra data" a até 3 dias, "+ Minha data", marcar como feito).
+- Nova tabela `exam_events` (migration 20261210180000): Maranhão (25 eventos, Anexo VII do edital FCC) e Boa Viagem (homologação, convocação, prova 17/01/2027).
+- Menu: Nova Sessão, Mapa, Histórico, Registros (Sessões, Simulados) e Configuração (Planejamento, Catálogo, Edital, Parâmetros); ⚙ solto removido.
+- TCE 2026: cadernos de erros passam a multibanca. Maranhão sem Edificações nas horas fora do edital (pendente de código).
+- Cronograma de Boa Viagem substituído pelo retificado (Aditivo 01: inscrição até 17/12, boleto até 18/12, prova 17/01/2027, gabaritos, títulos, resultado) e Curitiba carregado do Anexo III do Edital Normativo 5/2026 (migration 20261210181000). Calendário lista só os eventos do mês exibido; KPIs coloridos; Configurações agrupadas em blocos.

@@ -47,54 +47,73 @@ export async function renderParametersPage(container) {
 
   function renderThresholdsForm(p) {
     thresholdsSection.innerHTML = `
-      <div class="card card--form" style="margin-bottom:16px;">
+      <div class="card card--form card--param" style="margin-bottom:16px;">
         <h3 style="margin-top:0;">Limiares e Janelas</h3>
-        <form id="thresholds-form">
-          <div class="form-field">
+        <form id="thresholds-form" class="param-form">
+          <fieldset class="param-grupo">
+            <legend>Diagnóstico</legend>
+            <p class="param-desc">Quando uma disciplina vira Consolidada, Atenção ou Crítica.</p>
+            <div class="param-grid">
+<div class="form-field">
             <label for="th_consolidado">Wilson — Consolidado a partir de (%)</label>
             <input type="number" id="th_consolidado" min="0" max="100" step="0.1" value="${p.wilson_thresholds.consolidado}" />
           </div>
-          <div class="form-field">
+<div class="form-field">
             <label for="th_atencao">Wilson — Atenção a partir de (%)</label>
             <input type="number" id="th_atencao" min="0" max="100" step="0.1" value="${p.wilson_thresholds.atencao}" />
           </div>
-          <div class="form-field">
+<div class="form-field">
             <label for="th_min_n_diag">N mínimo — Diagnóstico (questões)</label>
             <input type="number" id="th_min_n_diag" min="1" step="1" value="${p.diagnostico_min_n}" />
           </div>
-          <div class="form-field">
+<div class="form-field">
             <label for="th_min_n_estab">N mínimo — Estabilidade (sessões)</label>
             <input type="number" id="th_min_n_estab" min="1" step="1" value="${p.estabilidade_min_n}" />
           </div>
-          <div class="form-field">
+            </div>
+          </fieldset>
+          <fieldset class="param-grupo">
+            <legend>Tendência e produtividade</legend>
+            <p class="param-desc">Janelas usadas nos gráficos de evolução e nos KPIs do Dashboard.</p>
+            <div class="param-grid">
+<div class="form-field">
             <label for="th_janela_curta">Janela de Tendência — curta (questões)</label>
             <input type="number" id="th_janela_curta" min="1" step="1" value="${p.janela_tendencia.curta}" />
           </div>
-          <div class="form-field">
+<div class="form-field">
             <label for="th_janela_longa">Janela de Tendência — longa (questões)</label>
             <input type="number" id="th_janela_longa" min="1" step="1" value="${p.janela_tendencia.longa}" />
           </div>
-          <div class="form-field">
-            <label for="th_produtividade_janela">Produtividade recente — janela (dias)</label>
-            <input type="number" id="th_produtividade_janela" min="1" step="1" value="${p.produtividade_janela_dias}" />
-          </div>
-          <div class="form-field">
+<div class="form-field">
             <label for="th_tendencia_min_questoes">Tendência Semanal — mínimo de questões por semana</label>
             <input type="number" id="th_tendencia_min_questoes" min="1" step="1" value="${p.tendencia_semanal_min_questoes}" />
           </div>
-          <div class="form-field">
+<div class="form-field">
+            <label for="th_produtividade_janela">Produtividade recente — janela (dias)</label>
+            <input type="number" id="th_produtividade_janela" min="1" step="1" value="${p.produtividade_janela_dias}" />
+          </div>
+            </div>
+          </fieldset>
+          <fieldset class="param-grupo">
+            <legend>Metas semanais</legend>
+            <p class="param-desc">Referência da barra de meta no Dashboard.</p>
+            <div class="param-grid">
+<div class="form-field">
             <label for="th_meta_horas">Meta semanal — horas de estudo</label>
             <input type="number" id="th_meta_horas" min="0" step="0.5" value="${p.meta_semanal_horas}" />
           </div>
-          <div class="form-field">
+<div class="form-field">
             <label for="th_meta_questoes">Meta semanal — questões resolvidas</label>
             <input type="number" id="th_meta_questoes" min="0" step="1" value="${p.meta_semanal_questoes}" />
           </div>
-          <div class="form-field">
-            <label class="form-field-heading">Faixas de Retenção (dias desde o último toque no caderno)</label>
+            </div>
+          </fieldset>
+          <fieldset class="param-grupo">
+            <legend>Faixas de retenção</legend>
+            <p class="param-desc">Dias desde o último toque no caderno. Deixe o teto vazio na última faixa.</p>
             <div id="retencao-buckets"></div>
             <button type="button" id="add-bucket" class="btn-link">+ adicionar faixa</button>
-          </div>
+          </fieldset>
           <button type="submit" class="btn">Salvar parâmetros</button>
         </form>
       </div>
@@ -156,9 +175,9 @@ export async function renderParametersPage(container) {
 
   function bucketRowHtml(b) {
     return `
-      <div class="bucket-row" style="display:flex; gap:8px; margin-bottom:8px; align-items:center;">
-        <input type="number" class="bucket-max" name="bucket_max" aria-label="Até quantos dias" placeholder="Até quantos dias (vazio = sem teto)" min="0" step="1" value="${b.max ?? ""}" style="flex:1;" />
-        <input type="text" class="bucket-label" name="bucket_label" aria-label="Rótulo da faixa" placeholder="Rótulo" value="${escapeHtml(b.label || "")}" style="flex:1;" />
+      <div class="bucket-row">
+        <input type="number" class="bucket-max" name="bucket_max" aria-label="Até quantos dias" placeholder="Até quantos dias (vazio = sem teto)" min="0" step="1" value="${b.max ?? ""}" />
+        <input type="text" class="bucket-label" name="bucket_label" aria-label="Rótulo da faixa" placeholder="Rótulo" value="${escapeHtml(b.label || "")}" />
         <button type="button" class="btn-link remove-bucket">Remover</button>
       </div>
     `;

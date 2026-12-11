@@ -74,7 +74,7 @@ export async function renderEditalPage(container) {
           </div>
           <div class="subtabs">
             <button type="button" class="subtab-btn subtab-btn--active" data-subtab="cobertura">Cobertura</button>
-            <button type="button" class="subtab-btn" data-subtab="conteudo">Conteúdo</button>
+            <button type="button" class="subtab-btn" data-subtab="conteudo" style="display:none;" title="Oculta em 10/12/2026: o edital agora é carregado por migration. Remover o style para reexibir.">Conteúdo</button>
             <button type="button" class="subtab-btn" data-subtab="capacidade">Capacidade</button>
           </div>
           <div id="tab-cobertura"><p>Carregando…</p></div>
@@ -158,6 +158,10 @@ export async function renderEditalPage(container) {
       getParam(user.id, "wilson_thresholds"),
     ]);
     wilsonAlvo = Number(wilsonLimites?.consolidado ?? 70);
+    // Só concursos ativos e com prova futura (10/12/2026, pedido do usuário):
+    // o que já passou não aparece mais no seletor.
+    const hojeISO = new Date().toISOString().slice(0, 10);
+    exams = exams.filter((e) => e.status === "ativo" && (!e.exam_date || e.exam_date >= hojeISO));
   } catch (err) {
     tabCobertura.innerHTML = `<div class="alert alert--error">Erro ao carregar: ${escapeHtml(err.message)}</div>`;
     return;
@@ -171,13 +175,8 @@ export async function renderEditalPage(container) {
 
   // Rótulo com data e nº de tópicos: sem isso, dois concursos de nome parecido
   // (ou um com data já vencida) ficam indistinguíveis no select.
-  const rotuloExam = (e) => {
-    const n = topicosPorExam.get(e.id) || 0;
-    const partes = [];
-    if (e.exam_date) partes.push(new Date(e.exam_date + "T12:00:00").toLocaleDateString("pt-BR"));
-    partes.push(n === 0 ? "sem tópicos" : `${n} tópico(s)`);
-    return `${e.name} — ${partes.join(" · ")}`;
-  };
+  // Só nome e ano do concurso (10/12/2026, pedido do usuário).
+  const rotuloExam = (e) => e.name;
   // Nenhum concurso pré-selecionado (24/09/2026, pedido do usuário). Antes a
   // tela abria no concurso com mais tópicos, o que virou um problema quando
   // passaram a existir vários editais ativos: abrir "Edital" e já ver TCE-SP

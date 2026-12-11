@@ -215,7 +215,7 @@ export async function renderStudyFormPage(container, params) {
           <select id="exam_id" required>
             <option value="" disabled ${!existingSession ? "selected" : ""}>— Selecione —</option>
             <option value="__geral__" ${existingSession && !existingSession.exam_id ? "selected" : ""}>Estudo geral, sem concurso específico</option>
-            ${exams.map((e) => `<option value="${e.id}" ${existingSession?.exam_id === e.id ? "selected" : ""}>${escapeHtml(e.name)}</option>`).join("")}
+            ${exams.filter((e) => e.id === existingSession?.exam_id || (e.status === "ativo" && (!e.exam_date || e.exam_date >= new Date().toISOString().slice(0, 10)))).map((e) => `<option value="${e.id}" ${existingSession?.exam_id === e.id ? "selected" : ""}>${escapeHtml(e.name)}</option>`).join("")}
             <option value="__new__">+ Cadastrar novo concurso…</option>
           </select>
           <div id="new-exam-box" style="display:none; margin-top:8px;">

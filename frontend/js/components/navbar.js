@@ -28,27 +28,35 @@ import { getState, setState } from "../state.js";
 // melhor na aba Cobertura do Edital, que conhece o escopo real. A rota segue
 // registrada em app.js: links antigos continuam funcionando, só não é mais
 // oferecida. Ver priorityPage.js.
+// 10/12/2026 (pedido do usuário): "Revisar" saiu do menu — a fila vive no
+// Dashboard ("Revisar agora") e a rota /revisar segue válida. Entrou "Mapa"
+// (Mapa de Estudo ao vivo, por concurso). "Erros" saiu do grupo Registros
+// (rota e dados intactos; poucos registros e nenhum desde 10/11).
+// 10/12/2026 (pedido do usuário): menu enxuto. Uso diário no topo (Nova Sessão,
+// Mapa, Histórico, Registros); cadastro e parâmetros, que mudam pouco, ficam
+// em "Configuração". O ⚙ solto saiu: Parâmetros agora é item do grupo.
 const LINKS_DIRETOS_ANTES = [
   { path: "/sessoes/nova", label: "Nova Sessão" },
-  { path: "/revisar", label: "Revisar" },
+  { path: "/mapa", label: "Mapa" },
+  { path: "/historico", label: "Histórico" },
 ];
-const LINKS_DIRETOS_DEPOIS = [{ path: "/historico", label: "Histórico" }];
+const LINKS_DIRETOS_DEPOIS = [];
 
 const GRUPOS = [
   {
     label: "Registros",
     itens: [
       { path: "/sessoes", label: "Sessões" },
-      { path: "/erros", label: "Erros" },
       { path: "/simulados", label: "Simulados" },
     ],
   },
   {
-    label: "Escopo",
+    label: "Configuração",
     itens: [
-      { path: "/edital", label: "Edital" },
-      { path: "/catalogo", label: "Catálogo" },
       { path: "/planejamento", label: "Planejamento" },
+      { path: "/catalogo", label: "Catálogo" },
+      { path: "/edital", label: "Edital" },
+      { path: "/parametros", label: "Parâmetros" },
     ],
   },
 ];
@@ -91,7 +99,6 @@ export function renderNavbar(activeRoute) {
         <nav class="app-nav" id="app-nav">${navHtml}</nav>
       </div>
       <div class="navbar-right">
-        <a href="#/parametros" class="settings-link${activeRoute === "/parametros" ? " nav-link--active" : ""}" data-path="/parametros" title="Configurações">⚙</a>
         <span id="display-name-label" class="navbar-name" title="Clique para editar o nome de exibição">${escapeHtml(shownName)}</span>
         <span style="margin-right:16px;">${isAdmin ? " (admin)" : ""}</span>
         <button id="logout-btn" class="btn-link" style="color:#fff;">Sair</button>

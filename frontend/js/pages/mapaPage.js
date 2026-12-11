@@ -1,0 +1,274 @@
+// Tela "Mapa" (10/12/2026) — Mapa de Estudo ao vivo, por concurso.
+//
+// Mesma estrutura e visual dos Mapas em HTML (validados em 10/12/2026), mas
+// com os números vivos vindos do banco. Duas fontes:
+//   - exam_map_config (JSON curado por concurso): textos, edital verticalizado,
+//     incidência do TEC, listas "mais cobrado" e "fora do edital", pendências.
+//   - banco (vivo): nível no painel por disciplina (v_diagnostico_disciplina),
+//     horas, questões da banca (SÓ sessões com a banca como única; multibanca
+//     não separa a banca por questão e não entra), dias até a prova.
+// Para mudar texto/edital/TEC: atualizar o config (migration), não o código.
+
+import { renderNavbar, wireNavbar } from "../components/navbar.js";
+import { getMapaConcurso, listConcursosAtivos, getConcursoAtivo, setConcursoAtivo, SEM_DISC } from "../services/concursoService.js";
+import { navigate } from "../router.js";
+
+const CSS = `
+.mapa{color:#1c2733;font-size:14px}
+.mapa h1{font-size:22px;margin:0 0 2px}
+.mapa h2{font-size:17px;margin:26px 0 6px;border-left:5px solid #1f4e79;padding-left:8px}
+.mapa .sub{color:#5b6b7b;margin-bottom:10px}
+.mapa .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.mapa .card{background:#fff;border-radius:8px;padding:10px 12px;border-top:4px solid #1f4e79;box-shadow:0 1px 3px #0001}
+.mapa .card .k{font-size:11px;color:#5b6b7b;text-transform:uppercase}
+.mapa .card .v{font-size:24px;font-weight:700}
+.mapa .card .d{font-size:12px;color:#5b6b7b}
+.mapa .card.r{border-top-color:#c0392b}.mapa .card.a{border-top-color:#e0a100}.mapa .card.g{border-top-color:#2e8b57}
+.mapa .tw{overflow-x:auto;margin-bottom:8px;-webkit-overflow-scrolling:touch}
+.mapa table{border-collapse:collapse;width:100%;background:#fff;box-shadow:0 1px 3px #0001;min-width:560px}
+.mapa th{background:#1f4e79;color:#fff;text-align:left;padding:6px 8px;font-size:12px}
+.mapa td{padding:5px 8px;border-bottom:1px solid #e6ebf0;vertical-align:middle}
+.mapa tr.disc td{background:#e8eef5;border-top:2px solid #1f4e79}
+.mapa .n{text-align:right}.mapa .sm{font-size:11px;color:#5b6b7b}.mapa .it{width:90px}
+.mapa .bar{display:inline-block;width:90px;height:10px;background:#e3e8ee;border-radius:5px;vertical-align:middle;overflow:hidden}
+.mapa .bar i{display:block;height:100%}
+.mapa .bar.g i{background:#2e8b57}.mapa .bar.a i{background:#e0a100}.mapa .bar.r i{background:#c0392b}.mapa .bar.b i{background:#2f6fb0}
+.mapa .nd{color:#8a96a3;font-style:italic;font-size:12px}
+.mapa .zero{color:#c0392b;font-size:12px;font-weight:600}
+.mapa .warn{color:#e0a100}
+.mapa .tag{font-size:10px;padding:2px 6px;border-radius:9px;color:#fff;white-space:nowrap}
+.mapa .tag.e{background:#1f4e79}.mapa .tag.g{background:#6b4fa0}
+.mapa .box{background:#fff;border-left:5px solid #e0a100;padding:8px 12px;margin:8px 0;border-radius:4px;box-shadow:0 1px 3px #0001}
+.mapa .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mapa ol{margin:4px 0 0 18px;padding:0}.mapa li{margin:3px 0}
+.mapa .sel{display:flex;gap:8px;align-items:center;margin:0 0 14px;flex-wrap:wrap}
+.mapa .sel select{max-width:100%}
+@media(max-width:720px){.mapa .two{grid-template-columns:1fr}.mapa .card .v{font-size:20px}}
+`;
+
+export async function renderMapaPage(container) {
+  container.innerHTML = `
+    <div class="app-shell">
+      <div style="flex:1; display:flex; flex-direction:column;">
+        ${renderNavbar("/mapa")}
+        <main class="app-content"><style>${CSS}</style><div class="mapa" id="mapa-content"><p>Carregando…</p></div></main>
+      </div>
+    </div>
+  `;
+  wireNavbar(container);
+  const content = container.querySelector("#mapa-content");
+
+  let concursos;
+  try {
+    concursos = await listConcursosAtivos();
+  } catch (err) {
+    content.innerHTML = `<div class="alert alert--error">Erro ao carregar concursos: ${esc(err.message)}</div>`;
+    return;
+  }
+  if (!concursos.length) {
+    content.innerHTML = `<div class="box">Nenhum concurso ativo com edital carregado.</div>`;
+    return;
+  }
+  let ativo = getConcursoAtivo();
+  if (!concursos.some((c) => c.id === ativo)) ativo = concursos[0].id;
+
+  const seletor = `<div class="sel"><label for="mapa-concurso"><b>Concurso</b></label>
+    <select id="mapa-concurso">${concursos.map((c) => `<option value="${c.id}"${c.id === ativo ? " selected" : ""}>${esc(c.name)}</option>`).join("")}</select></div>`;
+  const wire = () => {
+    const sel = content.querySelector("#mapa-concurso");
+    if (sel) sel.addEventListener("change", () => { setConcursoAtivo(sel.value); navigate("/mapa"); });
+  };
+
+  let dados;
+  try {
+    dados = await getMapaConcurso(ativo);
+  } catch (err) {
+    content.innerHTML = `${seletor}<div class="alert alert--error">Erro ao montar o Mapa: ${esc(err.message)}</div>`;
+    wire();
+    return;
+  }
+  if (!dados.config) {
+    content.innerHTML = `${seletor}<div class="box">Este concurso ainda não tem Mapa configurado (exam_map_config).</div>`;
+    wire();
+    return;
+  }
+  try {
+    content.innerHTML = seletor + montar(dados);
+  } catch (err) {
+    content.innerHTML = `${seletor}<div class="alert alert--error">Erro ao desenhar o Mapa: ${esc(err.message)}</div>`;
+  }
+  wire();
+}
+
+// ---------- helpers de formato (iguais aos do HTML) ----------
+const cor = (p) => (p >= 75 ? "g" : p >= 60 ? "a" : "r");
+const fmt = (v, d = 0) => Number(v).toFixed(d).replace(".", ",");
+function barra(p, cls) {
+  return `<span class="bar ${cls || cor(p)}"><i style="width:${Math.max(0, Math.min(100, Math.round(p)))}%"></i></span>`;
+}
+function nivel(ac, tot) {
+  if (!tot) return `<span class="nd">sem dado</span>`;
+  const p = (100 * ac) / tot;
+  const w = tot >= 30 ? "" : ` <span class="warn" title="menos de 30 questões">⚠</span>`;
+  return `${barra(p)} <b>${fmt(p)}%</b> <span class="sm">${ac}/${tot}</span>${w}`;
+}
+function inc(n, mx, tot) {
+  if (n == null) return `<span class="nd">sem categoria no TEC</span>`;
+  if (n === 0) return `<span class="zero">0 no TEC</span>`;
+  return `${barra((100 * n) / mx, "b")} <b>${n}</b> <span class="sm">${fmt((100 * n) / tot, 1)}%</span>`;
+}
+const esc = (str) => {
+  const div = document.createElement("div");
+  div.textContent = str == null ? "" : String(str);
+  return div.innerHTML;
+};
+
+function montar({ exam, config: cfg, diagPorNome, porDisc }) {
+  const agg = (nomes) => {
+    let ac = 0, q = 0;
+    for (const n of nomes || []) {
+      const d = diagPorNome.get(n);
+      if (d) { ac += Number(d.acertos_total); q += Number(d.questoes_total); }
+    }
+    return { ac, q };
+  };
+  const discsEdital = new Set();
+  for (const r of cfg.ded.rows) if (r.disc) discsEdital.add(r.disc);
+  for (const s of cfg.secoes) for (const g of s.grupos) for (const n of g.nivel?.discs || []) discsEdital.add(n);
+  for (const r of cfg.prio.rows) for (const n of r.discs || []) discsEdital.add(n);
+  const hDisc = (n) => porDisc.get(n)?.horasTotal || 0;
+
+  // ---- cards ----
+  const dias = exam.examDate ? Math.ceil((new Date(exam.examDate + "T12:00:00") - new Date()) / 86400000) : null;
+  const rowsDisc = [...new Set(cfg.ded.rows.map((r) => r.disc).filter(Boolean))];
+  const cards = cfg.cards
+    .map((c) => {
+      let v = c.v, d = c.d;
+      if (c.live === "nivel") {
+        const { ac, q } = agg(rowsDisc);
+        v = q ? `${fmt((100 * ac) / q)}%` : "—";
+        d = `${ac}/${q} ${c.d}`;
+      } else if (c.live === "banca") {
+        let q = 0, ac = 0;
+        for (const x of porDisc.values()) { q += x.qBancaUnica; ac += x.acBancaUnica; }
+        v = q ? `${q} q · ${fmt((100 * ac) / q)}%` : "0 q";
+        d = `${ac} acertos; ${c.d}`;
+      } else if (c.live === "dias") {
+        v = dias == null ? "—" : dias >= 0 ? `${dias} dias` : "prova realizada";
+        d = [exam.examDate ? exam.examDate.split("-").reverse().join("/") : "", c.d2].filter(Boolean).join(" · ");
+      }
+      return `<div class="card ${c.cls || ""}"><div class="k">${esc(c.k)}</div><div class="v">${esc(v)}</div><div class="d">${esc(d)}</div></div>`;
+    })
+    .join("");
+
+  // ---- 1. dedicação e nível ----
+  const banca = (r) => {
+    if (r.bancaTexto) return `<span class="nd">${esc(r.bancaTexto)}</span>`;
+    if (!r.disc) return `<span class="nd">0 questões</span>`;
+    const a = porDisc.get(r.disc) || { qBancaUnica: 0, acBancaUnica: 0 };
+    let q = a.qBancaUnica, ac = a.acBancaUnica;
+    if (r.bancaSemDisc) {
+      const s = porDisc.get(SEM_DISC);
+      if (s) { q += s.qBancaUnica; ac += s.acBancaUnica; }
+    }
+    if (!q) return `<span class="nd">0 questões</span>`;
+    return nivel(ac, q);
+  };
+  const ded = cfg.ded.rows
+    .map((r) => {
+      const dg = r.disc ? agg([r.disc]) : { ac: 0, q: 0 };
+      const h = r.disc ? hDisc(r.disc) : 0;
+      return `<tr><td><span class="tag ${r.tag}">${esc(r.bloco)}</span><td>${esc(r.edital)}<td>${r.disc ? esc(r.disc) : `<span class="nd">(não existe no painel)</span>`}<td class="n">${h ? fmt(h, 1) + " h" : `<span class="nd">—</span>`}<td>${banca(r)}<td>${nivel(dg.ac, dg.q)}</tr>`;
+    })
+    .join("");
+  const s1 = `<h2>1. Minha dedicação e meu nível</h2>
+    <div class="tw"><table><thead><tr><th>Bloco<th>Edital<th>Disciplina no painel (mapeamento a validar)<th class="n">Horas na disciplina<th>${esc(cfg.ded.bancaCol)}<th>Nível no painel (todas as bancas)</thead>${ded}</table></div>
+    <div class="sub">${esc(cfg.ded.nota)}</div>`;
+
+  // ---- prioridade ----
+  const P = cfg.prio;
+  const lin = P.rows.map((r) => {
+    let u = null, f = r.fonte || "";
+    if (r.discs) { const a = agg(r.discs); u = a.q ? (100 * a.ac) / a.q : null; }
+    else if (r.pct != null) u = r.pct;
+    const e = r.q != null && u != null ? r.q * (1 - u / 100) : null;
+    return { ...r, u, f, e, gp: e != null ? e * P.mult : null, pot: r.q != null ? r.q * P.mult : null };
+  });
+  lin.sort((a, b) => (b.gp ?? -1) - (a.gp ?? -1));
+  const prio = lin
+    .map((l) => `<tr><td>${esc(l.nome)}<td class="n">${l.q != null ? fmt(l.q, 1) : `<span class="nd">0 no TEC</span>`}<td>${
+      l.u != null
+        ? `${barra(l.u)} <b>${fmt(l.u)}%</b> <span class="sm">${esc(l.f)}</span>`
+        : `<span class="nd">sem dado${l.pot ? ` (até ${fmt(l.pot, P.dec)} pt em jogo)` : ""}</span>`
+    }<td class="n">${l.e != null ? fmt(l.e, 2) : "—"}<td class="n">${l.gp != null ? `<b>${fmt(l.gp, P.dec)}</b>` : "—"}</tr>`)
+    .join("");
+  const sPrio = `<h2>Prioridade agora — por ganho em pontos</h2>
+    <div class="tw"><table><thead><tr><th>${esc(P.col1)}<th class="n">Q na prova (est.)<th>Acerto usado<th class="n">Erros esperados<th class="n">${esc(P.unit)}</thead>${prio}</table></div>
+    <div class="sub">${esc(P.nota)}</div>`;
+
+  // ---- 2 e 3. edital verticalizado ----
+  const secoes = cfg.secoes
+    .map((s) => {
+      let h = "";
+      for (const g of s.grupos) {
+        const tec = g.itens.reduce((a, i) => a + (i.n || 0), 0);
+        const todosNulos = g.itens.every((i) => i.n == null);
+        const cab3 = tec
+          ? `<b>${tec}</b> <span class="sm">no TEC (${fmt((100 * tec) / s.den, 1)}% de ${s.den})</span>`
+          : todosNulos ? `<span class="nd">sem categoria no TEC</span>` : `<span class="zero">0 no TEC</span>`;
+        let niv = `<span class="nd">sem dado</span>`;
+        if (g.nivel?.discs) { const a = agg(g.nivel.discs); niv = nivel(a.ac, a.q); }
+        else if (g.nivel?.qp) niv = `${barra(g.nivel.qp[1])} <b>${fmt(g.nivel.qp[1])}%</b> <span class="sm">${g.nivel.qp[0]} q no painel</span>`;
+        if (g.diag) niv += ` <span class="sm">diag. frio: ${esc(g.diag)}</span>`;
+        h += `<tr class="disc"><td colspan="2"><b>${esc(g.nome)}</b> <span class="sm">${esc(g.res)}</span><td>${cab3}<td>${niv}</tr>`;
+        const mx = Math.max(1, ...g.itens.map((i) => i.n || 0));
+        for (const i of g.itens) {
+          const lv = i.lvl
+            ? `${barra((100 * i.lvl.ac) / i.lvl.q)} <b>${fmt((100 * i.lvl.ac) / i.lvl.q)}%</b> <span class="sm">${i.lvl.ac}/${i.lvl.q} · ${esc(i.lvl.src)} ⚠</span>`
+            : `<span class="nd">a registrar</span>`;
+          h += `<tr><td class="sm it">${esc(i.it)}<td>${esc(i.a)}<td>${inc(i.n, mx, s.den)}<td class="sm">${lv}</tr>`;
+        }
+      }
+      return `<h2>${esc(s.title)}</h2>
+        <div class="tw"><table><thead><tr><th>Item<th>Assunto do edital<th>${esc(s.col3)}<th>Meu nível</thead>${h}</table></div>
+        ${s.nota ? `<div class="sub">${esc(s.nota)}</div>` : ""}`;
+    })
+    .join("");
+
+  // ---- 4. mais cobrado ----
+  const topTab = (t) => {
+    const mx = Math.max(1, ...t.rows.map((r) => r[1]));
+    return `<div><b>${esc(t.t)}</b><div class="tw"><table style="min-width:300px"><thead><tr><th>Assunto<th>Questões no TEC (% de ${t.den})</thead>${t.rows
+      .map(([a, n]) => `<tr><td>${esc(a)}<td>${barra((100 * n) / mx, "b")} <b>${n}</b> <span class="sm">${fmt((100 * n) / t.den, 1)}%</span></tr>`)
+      .join("")}</table></div></div>`;
+  };
+  const s4 = `<h2>4. O que a banca mais cobra</h2><div class="two">${topTab(cfg.top.esq)}${topTab(cfg.top.dir)}</div>${cfg.top.nota ? `<div class="sub">${esc(cfg.top.nota)}</div>` : ""}`;
+
+  // ---- 5. fora do edital ----
+  const lista = (rows) =>
+    `<div class="tw"><table style="min-width:300px"><thead><tr><th>Assunto<th class="n">Questões no TEC</thead>${rows.map((r) => `<tr><td>${esc(r.a)}<td class="n"><b>${r.n}</b></tr>`).join("")}</table></div>`;
+  let s5;
+  if (cfg.fora.cols) {
+    const [c1, c2, c3] = cfg.fora.cols;
+    s5 = `<h2>5. A banca cobra e o edital não cita literalmente</h2><div class="two"><div><b>${esc(c1.t)}</b>${lista(c1.rows)}</div><div><b>${esc(c2.t)}</b>${lista(c2.rows)}<b>${esc(c3.t)}</b>${lista(c3.rows)}</div></div>`;
+  } else {
+    s5 = `<h2>5. A banca cobra e o edital não cita literalmente</h2>${lista(cfg.fora.single)}`;
+  }
+  s5 += `<div class="box">${esc(cfg.fora.box)}</div>`;
+
+  // ---- 6. horas fora do edital (vivo) ----
+  const fora = [...porDisc.entries()]
+    .filter(([n, v]) => n !== SEM_DISC && !discsEdital.has(n) && v.horasTotal > 0)
+    .sort((a, b) => b[1].horasTotal - a[1].horasTotal);
+  const hf = fora.reduce((a, [, v]) => a + v.horasTotal, 0);
+  const hd = [...discsEdital].reduce((a, n) => a + hDisc(n), 0);
+  const s6 = `<h2>6. Horas estudadas fora deste edital</h2>
+    <div class="tw" style="max-width:640px"><table style="min-width:420px"><thead><tr><th>Disciplina no painel<th class="n">Horas<th>Acerto</thead>${fora
+      .map(([n, v]) => { const a = agg([n]); return `<tr><td>${esc(n)}<td class="n">${fmt(v.horasTotal, 1)} h<td>${nivel(a.ac, a.q)}</tr>`; })
+      .join("")}</table></div>
+    <div class="box">${fmt(hd, 1)} h em disciplinas deste edital contra ${fmt(hf, 1)} h nas da lista acima: ${hd + hf ? fmt((100 * hd) / (hd + hf)) : 0}% do tempo registrado cai neste edital. ${esc(cfg.horas.box)}</div>`;
+
+  const pend = `<h2>Pendências</h2><ol>${cfg.pend.map((p) => `<li>${p}</li>`).join("")}</ol>`;
+
+  return `<h1>${esc(cfg.title)}</h1><div class="sub">${esc(cfg.sub)}</div><div class="cards">${cards}</div>${s1}${sPrio}${secoes}${s4}${s5}${s6}${pend}`;
+}
