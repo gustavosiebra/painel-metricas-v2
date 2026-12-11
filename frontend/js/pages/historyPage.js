@@ -112,6 +112,7 @@ export async function renderHistoryPage(container) {
     comparativosSection.innerHTML = `
       <div class="card" style="margin-bottom:16px;">
         <h3 style="margin-top:0;">Comparativo por Banca</h3>
+        <p style="color:var(--color-text-muted); font-size:13px; margin-top:0;">Bruto = acertos ÷ questões. Wilson = estimativa conservadora (limite inferior, 90% de confiança): fica abaixo do bruto, e a diferença encolhe quanto mais questões.</p>
         ${renderComparativoTable(porBanca, "banca_nome")}
       </div>
       <div class="card" style="margin-bottom:16px;">
@@ -134,6 +135,7 @@ export async function renderHistoryPage(container) {
         (r) => `
         <tr>
           <td>${escapeHtml(r[nameKey])}</td>
+          <td>${r.questoes_total > 0 ? formatPct((100 * r.acertos_total) / r.questoes_total) : "—"}</td>
           <td>${formatPct(r.wilson_pct)}</td>
           <td>${r.questoes_total}</td>
         </tr>
@@ -143,8 +145,8 @@ export async function renderHistoryPage(container) {
     return `
       <div style="overflow-x:auto;">
         <table class="data-table data-table--fixed">
-          <colgroup><col style="width:56%"><col style="width:22%"><col style="width:22%"></colgroup>
-          <tr><th>Nome</th><th>Wilson</th><th>Questões</th></tr>
+          <colgroup><col style="width:46%"><col style="width:18%"><col style="width:18%"><col style="width:18%"></colgroup>
+          <tr><th>Nome</th><th>Bruto</th><th title="Limite inferior com 90% de confiança: desconta o efeito de poucas questões">Wilson</th><th>Questões</th></tr>
           ${trs}
         </table>
       </div>

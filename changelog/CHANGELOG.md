@@ -233,3 +233,4 @@ Critérios de aceite verificados com SQL real (transações revertidas, nenhum d
 - Histórico: removido o bloco Transferência entre Concursos (view e serviço mantidos).
 - Histórico: tabelas de comparativo com colunas de largura fixa (alinhadas entre si).
 - Histórico: coluna Bruto nos comparativos e legenda do Wilson (limite inferior 90%).
+- docs/regras-de-trabalho.md: formato do comando de commit (barras normais).
