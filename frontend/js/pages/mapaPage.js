@@ -43,7 +43,8 @@ const CSS = `
 .mapa .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .mapa ol{margin:4px 0 0 18px;padding:0}.mapa li{margin:3px 0}
 .mapa .sel{display:flex;gap:8px;align-items:center;margin:0 0 14px;flex-wrap:wrap}
-.mapa .sel select{max-width:100%}
+.mapa .sel select{max-width:100%;padding:7px 10px;border:1px solid #d0d7de;border-radius:6px;font-size:14px;background:#fff;color:#1c2733}
+.mapa .sel{padding-bottom:10px;border-bottom:1px solid #e1e6ec}
 @media(max-width:720px){.mapa .two{grid-template-columns:1fr}.mapa .card .v{font-size:20px}}
 /* Celular (10/12/2026): sem rolagem lateral, como nas demais páginas. Tabelas encolhem
    à largura da tela (texto quebra), barras somem (ficam só os números) e fontes diminuem. */
@@ -90,12 +91,12 @@ export async function renderMapaPage(container) {
   if (!concursos.some((c) => c.id === ativo)) ativo = concursos[0].id;
 
   const seletor = `<div class="sel"><label for="mapa-concurso"><b>Concurso</b></label>
-    <select id="mapa-concurso">${concursos.map((c) => `<option value="${c.id}"${c.id === ativo ? " selected" : ""}>${esc(c.name)}</option>`).join("")}</select></div>`;
-  const barra = `<div class="dashboard-toolbar"><button id="mapa-exportar" class="btn" style="width:auto; padding:8px 16px; background:var(--color-surface); color:var(--color-primary); border:1px solid var(--color-border);">Exportar HTML</button></div>`;
+    <select id="mapa-concurso">${concursos.map((c) => `<option value="${c.id}"${c.id === ativo ? " selected" : ""}>${esc(c.name)}</option>`).join("")}</select>
+    <button id="mapa-exportar" class="btn" style="width:auto; margin-left:auto; padding:8px 16px; background:var(--color-surface); color:var(--color-primary); border:1px solid var(--color-border);">Exportar HTML</button></div>`;
   const wire = () => {
     const sel = content.querySelector("#mapa-concurso");
     if (sel) sel.addEventListener("change", () => { setConcursoAtivo(sel.value); navigate("/mapa"); });
-    content.querySelector("#mapa-exportar")?.addEventListener("click", () => exportarHtml(container.querySelector(".app-content"), { titulo: "Mapa de Estudo — " + (concursos.find((c) => c.id === ativo)?.name || ""), arquivo: "Mapa_Estudo_" + (concursos.find((c) => c.id === ativo)?.name || "concurso"), remover: [".dashboard-toolbar", ".sel"] }));
+    content.querySelector("#mapa-exportar")?.addEventListener("click", () => exportarHtml(container.querySelector(".app-content"), { titulo: "Mapa de Estudo — " + (concursos.find((c) => c.id === ativo)?.name || ""), arquivo: "Mapa_Estudo_" + (concursos.find((c) => c.id === ativo)?.name || "concurso"), remover: [".sel"] }));
   };
 
   let dados;
@@ -112,7 +113,7 @@ export async function renderMapaPage(container) {
     return;
   }
   try {
-    content.innerHTML = barra + seletor + montar(dados);
+    content.innerHTML = seletor + montar(dados);
   } catch (err) {
     content.innerHTML = `${seletor}<div class="alert alert--error">Erro ao desenhar o Mapa: ${esc(err.message)}</div>`;
   }

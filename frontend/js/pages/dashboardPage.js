@@ -112,9 +112,9 @@ export async function renderDashboardPage(container) {
   // Ver utils/exportarHtml.js. Os dois blocos de Metas (Horas e Questões) vão visíveis.
   const exportImgBtn = container.querySelector("#export-img-btn");
   if (exportImgBtn) {
-    exportImgBtn.addEventListener("click", () => {
+    exportImgBtn.addEventListener("click", async () => {
       try {
-        exportarHtml(container.querySelector(".app-content"), {
+        await exportarHtml(container.querySelector(".app-content"), {
           titulo: "Painel de Métricas — Dashboard",
           arquivo: "metricas",
           remover: [".dashboard-toolbar", ".cal-minha", ".cal-ok", ".cal-nav button", ".cal-form"],

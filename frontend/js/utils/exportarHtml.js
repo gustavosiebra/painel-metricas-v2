@@ -27,7 +27,26 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
  * @param {string[]} [opcoes.remover]    seletores a remover da cópia (botões, seletores)
  * @param {string[]} [opcoes.mostrar]    seletores a forçar visíveis na cópia
  */
-export function exportarHtml(alvo, { titulo, arquivo, remover = [], mostrar = [] }) {
+export async function exportarHtml(alvo, { titulo, arquivo, remover = [], mostrar = [] }) {
+  // Blocos escondidos (ex.: gráfico de Questões no toggle Horas/Questões) têm canvas com
+  // tamanho 0 e saem em branco. Mostra-os de verdade por um instante, deixa o Chart.js
+  // redimensionar, captura e restaura. A tela do usuário volta ao que era.
+  const reveladas = [];
+  for (const sel of mostrar) {
+    alvo.querySelectorAll(sel).forEach((el) => {
+      if (getComputedStyle(el).display === "none") {
+        reveladas.push([el, el.style.display]);
+        el.style.display = "block";
+      }
+    });
+  }
+  if (reveladas.length) {
+    alvo.querySelectorAll("canvas").forEach((cv) => {
+      try { window.Chart?.getChart(cv)?.resize(); } catch { /* ignora */ }
+    });
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  }
+
   const clone = alvo.cloneNode(true);
 
   // Gráficos: o clone do canvas vem vazio; troca cada um por <img> do canvas vivo correspondente.
@@ -44,6 +63,7 @@ export function exportarHtml(alvo, { titulo, arquivo, remover = [], mostrar = []
     }
   });
 
+  for (const [el, anterior] of reveladas) el.style.display = anterior;
   for (const sel of remover) clone.querySelectorAll(sel).forEach((el) => el.remove());
   for (const sel of mostrar) clone.querySelectorAll(sel).forEach((el) => { el.style.display = "block"; });
 

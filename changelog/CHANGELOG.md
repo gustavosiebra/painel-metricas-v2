@@ -228,3 +228,4 @@ Critérios de aceite verificados com SQL real (transações revertidas, nenhum d
 - Mapa no celular: sem rolagem lateral (tabelas à largura da tela, barras ocultas, cards em 2 colunas).
 - Mapa: botão Exportar HTML (arquivo único, CSS embutido, vetorial).
 - Exportar HTML padronizado: Dashboard (substitui Exportar Imagem) e Mapa usam utils/exportarHtml.js (CSS embutido, gráficos como imagem, sem scripts).
+- Exportar HTML: gráfico de Questões (escondido no toggle) agora sai desenhado; botão do Mapa na mesma linha do seletor, seletor estilizado.
