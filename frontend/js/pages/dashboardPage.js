@@ -2,6 +2,7 @@
 // Média Móvel Semanal. Consome as views/funções analíticas da Fase 5; nenhum
 // cálculo estatístico é refeito aqui (TEC-006).
 
+import { exportarHtml } from "../utils/exportarHtml.js";
 import { htmlCalendarioBase, montarCalendario } from "../components/calendarioDatas.js";
 import { renderNavbar, wireNavbar } from "../components/navbar.js";
 import { navigate } from "../router.js";
@@ -87,7 +88,7 @@ export async function renderDashboardPage(container) {
           </div>
           <div class="dashboard-toolbar">
             <a href="#/sessoes/nova" class="btn" style="width:auto; padding:8px 16px;">+ Nova Sessão</a>
-            <button id="export-img-btn" class="btn" style="width:auto; padding:8px 16px; background:var(--color-surface); color:var(--color-primary); border:1px solid var(--color-border);">Exportar Imagem</button>
+            <button id="export-img-btn" class="btn" style="width:auto; padding:8px 16px; background:var(--color-surface); color:var(--color-primary); border:1px solid var(--color-border);">Exportar HTML</button>
           </div>
           <div id="dashboard-content"><p>Carregando…</p></div>
         </main>
@@ -107,45 +108,20 @@ export async function renderDashboardPage(container) {
   // dashboard inteiro como está na tela. onclone só mexe numa cópia
   // temporária do DOM feita pela própria lib — a tela real do usuário não é
   // alterada em nenhum momento.
+  // Exportar HTML (10/12/2026): substitui a Exportar Imagem (PNG de baixa qualidade).
+  // Ver utils/exportarHtml.js. Os dois blocos de Metas (Horas e Questões) vão visíveis.
   const exportImgBtn = container.querySelector("#export-img-btn");
   if (exportImgBtn) {
-    exportImgBtn.addEventListener("click", async () => {
-      const textoOriginal = exportImgBtn.textContent;
-      exportImgBtn.disabled = true;
-      exportImgBtn.textContent = "Gerando imagem…";
+    exportImgBtn.addEventListener("click", () => {
       try {
-        const alvo = container.querySelector(".app-content");
-        const canvasImagem = await html2canvas(alvo, {
-          backgroundColor: "#f5f6f8",
-          scale: 2,
-          useCORS: true,
-          ignoreElements: (el) => el.classList?.contains("dashboard-toolbar"),
-          onclone: (clonedDoc) => {
-            const header = clonedDoc.querySelector(".print-header");
-            if (header) header.style.display = "block";
-            // Metas de Estudo (13/07/2026, pedido do usuário): na tela só um
-            // gráfico aparece por vez (toggle Horas/Questões — formato que o
-            // usuário preferiu manter), mas os DOIS já ficam sempre desenhados
-            // por baixo, só escondidos via display:none. onclone mexe numa
-            // cópia isolada do DOM que só existe pra virar a imagem — forçar
-            // os dois blocos visíveis aqui não muda nada na tela real do
-            // usuário, então a exportação leva ambos sem nenhum flicker.
-            const blocoHoras = clonedDoc.querySelector("#meta-semanal-bloco-horas");
-            const blocoQuestoes = clonedDoc.querySelector("#meta-semanal-bloco-questoes");
-            if (blocoHoras) blocoHoras.style.display = "block";
-            if (blocoQuestoes) blocoQuestoes.style.display = "block";
-          },
+        exportarHtml(container.querySelector(".app-content"), {
+          titulo: "Painel de Métricas — Dashboard",
+          arquivo: "metricas",
+          remover: [".dashboard-toolbar", ".cal-minha", ".cal-ok", ".cal-nav button", ".cal-form"],
+          mostrar: [".print-header", "#meta-semanal-bloco-horas", "#meta-semanal-bloco-questoes"],
         });
-        const hoje = new Date().toISOString().slice(0, 10);
-        const link = document.createElement("a");
-        link.href = canvasImagem.toDataURL("image/png");
-        link.download = `metricas-${hoje}.png`;
-        link.click();
       } catch (err) {
-        window.alert("Erro ao gerar imagem: " + (err.message || "desconhecido"));
-      } finally {
-        exportImgBtn.disabled = false;
-        exportImgBtn.textContent = textoOriginal;
+        window.alert("Erro ao exportar: " + (err.message || "desconhecido"));
       }
     });
   }

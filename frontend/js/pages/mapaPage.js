@@ -9,6 +9,7 @@
 //     não separa a banca por questão e não entra), dias até a prova.
 // Para mudar texto/edital/TEC: atualizar o config (migration), não o código.
 
+import { exportarHtml } from "../utils/exportarHtml.js";
 import { renderNavbar, wireNavbar } from "../components/navbar.js";
 import { getMapaConcurso, listConcursosAtivos, getConcursoAtivo, setConcursoAtivo, SEM_DISC } from "../services/concursoService.js";
 import { navigate } from "../router.js";
@@ -89,12 +90,12 @@ export async function renderMapaPage(container) {
   if (!concursos.some((c) => c.id === ativo)) ativo = concursos[0].id;
 
   const seletor = `<div class="sel"><label for="mapa-concurso"><b>Concurso</b></label>
-    <select id="mapa-concurso">${concursos.map((c) => `<option value="${c.id}"${c.id === ativo ? " selected" : ""}>${esc(c.name)}</option>`).join("")}</select>
-    <button type="button" id="mapa-exportar" class="btn-link" title="Baixa o Mapa como arquivo HTML, com os números de agora">Exportar HTML</button></div>`;
+    <select id="mapa-concurso">${concursos.map((c) => `<option value="${c.id}"${c.id === ativo ? " selected" : ""}>${esc(c.name)}</option>`).join("")}</select></div>`;
+  const barra = `<div class="dashboard-toolbar"><button id="mapa-exportar" class="btn" style="width:auto; padding:8px 16px; background:var(--color-surface); color:var(--color-primary); border:1px solid var(--color-border);">Exportar HTML</button></div>`;
   const wire = () => {
     const sel = content.querySelector("#mapa-concurso");
     if (sel) sel.addEventListener("change", () => { setConcursoAtivo(sel.value); navigate("/mapa"); });
-    content.querySelector("#mapa-exportar")?.addEventListener("click", () => exportarHtml(content, concursos.find((c) => c.id === ativo)?.name || "concurso"));
+    content.querySelector("#mapa-exportar")?.addEventListener("click", () => exportarHtml(container.querySelector(".app-content"), { titulo: "Mapa de Estudo — " + (concursos.find((c) => c.id === ativo)?.name || ""), arquivo: "Mapa_Estudo_" + (concursos.find((c) => c.id === ativo)?.name || "concurso"), remover: [".dashboard-toolbar", ".sel"] }));
   };
 
   let dados;
@@ -111,7 +112,7 @@ export async function renderMapaPage(container) {
     return;
   }
   try {
-    content.innerHTML = seletor + montar(dados);
+    content.innerHTML = barra + seletor + montar(dados);
   } catch (err) {
     content.innerHTML = `${seletor}<div class="alert alert--error">Erro ao desenhar o Mapa: ${esc(err.message)}</div>`;
   }
@@ -292,22 +293,3 @@ function montar({ exam, config: cfg, diagPorNome, porDisc }) {
 }
 
 
-// Exporta o Mapa como HTML único e autocontido (CSS embutido, sem scripts): abre em qualquer
-// navegador, vetorial (não perde qualidade como imagem) e pode ser impresso em PDF.
-// Reflete os números do momento da exportação; o seletor e o botão ficam de fora.
-function exportarHtml(content, nomeConcurso) {
-  const clone = content.cloneNode(true);
-  clone.querySelector(".sel")?.remove();
-  const hoje = new Date();
-  const dataISO = `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, "0")}-${String(hoje.getDate()).padStart(2, "0")}`;
-  const titulo = `Mapa de Estudo — ${nomeConcurso}`;
-  const html = `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(titulo)}</title><style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#f4f6f9;margin:0;padding:16px;max-width:1100px;margin:0 auto}${CSS}@media print{body{background:#fff;padding:0}.mapa .tw{overflow:visible}.mapa table{min-width:0}}</style></head><body><div class="mapa"><div class="sub">Exportado em ${hoje.toLocaleString("pt-BR")}</div>${clone.innerHTML}</div></body></html>`;
-  const blob = new Blob([html], { type: "text/html;charset=utf-8" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = `Mapa_Estudo_${nomeConcurso.replace(/[^\w]+/g, "_")}_${dataISO}.html`;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-}
