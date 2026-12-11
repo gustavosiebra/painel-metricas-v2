@@ -2,7 +2,7 @@
 // Média Móvel Semanal. Consome as views/funções analíticas da Fase 5; nenhum
 // cálculo estatístico é refeito aqui (TEC-006).
 
-import { htmlCalendarioBase, montarCalendario } from "../components/calendarioDatas.js";
+import { htmlCalendarioBase, montarCalendario } from "../components/calendarioDatas.js?v=20261210c";
 import { renderNavbar, wireNavbar } from "../components/navbar.js";
 import { navigate } from "../router.js";
 import { getState } from "../state.js";
