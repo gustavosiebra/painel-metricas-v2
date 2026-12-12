@@ -143,7 +143,7 @@ const esc = (str) => {
   return div.innerHTML;
 };
 
-function montar({ exam, config: cfg, diagPorNome, porDisc }) {
+function montar({ exam, config: cfg, diagPorNome, porDisc, porTopico }) {
   const agg = (nomes) => {
     let ac = 0, q = 0;
     for (const n of nomes || []) {
@@ -251,9 +251,12 @@ function montar({ exam, config: cfg, diagPorNome, porDisc }) {
         h += `<tr class="disc"><td colspan="2"><b>${esc(g.nome)}</b> <span class="sm">${esc(g.res)}</span><td>${cab3}<td>${niv}</tr>`;
         const mx = Math.max(1, ...g.itens.map((i) => i.n || 0));
         for (const i of g.itens) {
+          const t = i.pos != null ? porTopico.get(i.pos) : null;
           const lv = i.lvl
             ? `${barra((100 * i.lvl.ac) / i.lvl.q)} <b>${fmt((100 * i.lvl.ac) / i.lvl.q)}%</b> <span class="sm">${i.lvl.ac}/${i.lvl.q} · ${esc(i.lvl.src)} ⚠</span>`
-            : `<span class="nd">a registrar</span>`;
+            : t && t.q
+              ? `${nivel(t.ac, t.q)} <span class="sm">· ${t.nSess} sessão(ões)</span>`
+              : `<span class="nd">a registrar</span>`;
           h += `<tr><td class="sm it">${esc(i.it)}<td>${esc(i.a)}<td>${inc(i.n, mx, s.den)}<td class="sm">${lv}</tr>`;
         }
       }

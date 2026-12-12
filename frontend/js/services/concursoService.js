@@ -53,17 +53,18 @@ export async function getDisciplinasDoConcurso(examId) {
 
 // Tudo que o Mapa precisa, já agregado por disciplina.
 export async function getMapaConcurso(examId) {
-  const [exam, topics, diag, sessoes, cfg] = await Promise.all([
+  const [exam, topics, diag, sessoes, cfg, links] = await Promise.all([
     supabase.from("exams").select("id, name, exam_date, board_id, exam_boards(name)").eq("id", examId).single(),
     supabase.from("exam_topics").select("id, position, name, grupo, tec_count, notes, discipline_id, disciplines(name)").eq("exam_id", examId).order("position"),
     supabase.from("v_diagnostico_disciplina").select("disciplina_nome, questoes_total, acertos_total, wilson_pct, classificacao"),
     supabase
       .from("study_sessions")
-      .select("id, discipline_id, board_id, exam_id, duration_minutes, study_type, disciplines(name), session_results(questions_total, correct_total), study_session_boards(board_id)")
+      .select("id, discipline_id, board_id, exam_id, question_set_id, duration_minutes, study_type, disciplines(name), session_results(questions_total, correct_total), study_session_boards(board_id)")
       .eq("status", "ativo"),
     supabase.from("exam_map_config").select("config").eq("exam_id", examId).maybeSingle(),
+    supabase.from("exam_topic_question_sets").select("topic_id, question_set_id"),
   ]);
-  for (const r of [exam, topics, diag, sessoes, cfg]) if (r.error) throw r.error;
+  for (const r of [exam, topics, diag, sessoes, cfg, links]) if (r.error) throw r.error;
 
   const boardId = exam.data.board_id;
   const MEDIVEL = new Set(["questao", "simulado", "prova_oficial", "discursiva", "caderno_erros"]);
@@ -91,7 +92,32 @@ export async function getMapaConcurso(examId) {
     }
   }
   const diagPorNome = new Map((diag.data || []).map((r) => [r.disciplina_nome, r]));
+
+  // Nível por item do edital: sessões de questões cujo caderno (question_set) está vinculado ao tópico
+  // (exam_topic_question_sets). Todas as bancas; sessões sem caderno vinculado não entram.
+  const posPorTopico = new Map((topics.data || []).map((t) => [t.id, t.position]));
+  const setsPorPos = new Map();
+  for (const l of links.data || []) {
+    const pos = posPorTopico.get(l.topic_id);
+    if (pos == null) continue;
+    if (!setsPorPos.has(pos)) setsPorPos.set(pos, new Set());
+    setsPorPos.get(pos).add(l.question_set_id);
+  }
+  const porTopico = new Map();
+  for (const [pos, sets] of setsPorPos) {
+    let q = 0, ac = 0, nSess = 0;
+    for (const s of sessoes.data || []) {
+      if (!s.question_set_id || !sets.has(s.question_set_id)) continue;
+      const res = Array.isArray(s.session_results) ? s.session_results[0] : s.session_results;
+      if (!res || !Number(res.questions_total)) continue;
+      q += Number(res.questions_total);
+      ac += Number(res.correct_total || 0);
+      nSess += 1;
+    }
+    porTopico.set(pos, { q, ac, nSess, nCadernos: sets.size });
+  }
   return {
+    porTopico,
     config: cfg.data?.config || null,
     exam: { id: exam.data.id, name: exam.data.name, examDate: exam.data.exam_date, boardName: exam.data.exam_boards?.name || null },
     topicos: (topics.data || []).map((t) => ({
