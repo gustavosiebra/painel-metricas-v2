@@ -238,3 +238,4 @@ Critérios de aceite verificados com SQL real (transações revertidas, nenhum d
 - 2026-12-11: Maranhao: LGPD/governo digital e IA viram topicos proprios (posicoes 52 e 53; Geo/Hist MA passa a 54-59); itens Etica e Legislacao profissional entram em 'fora do edital' (migration 20261211200000).
 - 2026-12-12: Mapa: card 'Pontos cegos' trocado por 'Horas de estudo' (live=horas em mapaPage.js; migration 20261212090000).
 - 2026-12-12: Mapa: nivel por item do edital (coluna 'a registrar' passa a mostrar acertos/questoes dos cadernos vinculados em exam_topic_question_sets); itens ganham 'pos' (migration 20261212100000); concursoService.getMapaConcurso devolve porTopico.
+- 2026-12-12: MA: 11 cadernos estudados vinculados a itens do edital (migration 20261212110000).
