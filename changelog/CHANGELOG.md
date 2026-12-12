@@ -236,3 +236,4 @@ Critérios de aceite verificados com SQL real (transações revertidas, nenhum d
 - docs/regras-de-trabalho.md: formato do comando de commit (barras normais).
 - 2026-12-11: TEC FCC 2020-2026 (6.021 q) aplicado ao Maranhao: exam_topics.tec_count e Mapa (migration 20261211190000).
 - 2026-12-11: Maranhao: LGPD/governo digital e IA viram topicos proprios (posicoes 52 e 53; Geo/Hist MA passa a 54-59); itens Etica e Legislacao profissional entram em 'fora do edital' (migration 20261211200000).
+- 2026-12-12: Mapa: card 'Pontos cegos' trocado por 'Horas de estudo' (live=horas em mapaPage.js; migration 20261212090000).

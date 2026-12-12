@@ -173,6 +173,14 @@ function montar({ exam, config: cfg, diagPorNome, porDisc }) {
         for (const x of porDisc.values()) { q += x.qBancaUnica; ac += x.acBancaUnica; }
         v = q ? `${q} q · ${fmt((100 * ac) / q)}%` : "0 q";
         d = `${ac} acertos; ${c.d}`;
+      } else if (c.live === "horas") {
+        let hc = 0, ht = 0;
+        for (const [n, x] of porDisc.entries()) {
+          hc += x.horasConcurso;
+          if (discsEdital.has(n) && !(cfg.horas?.ignorar || []).includes(n)) ht += x.horasTotal;
+        }
+        v = `${fmt(hc, 1)} h`;
+        d = `neste concurso · ${fmt(ht, 1)} h nas disciplinas do edital (todo o histórico)`;
       } else if (c.live === "dias") {
         v = dias == null ? "—" : dias >= 0 ? `${dias} dias` : "prova realizada";
         d = [exam.examDate ? exam.examDate.split("-").reverse().join("/") : "", c.d2].filter(Boolean).join(" · ");
