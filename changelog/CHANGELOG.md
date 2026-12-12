@@ -1,5 +1,7 @@
 # Changelog
 
+- 2026-12-12: Mapas de Boa Viagem e Contagem padronizados pelo modelo do Maranhao (pos por item, cards nivel/horas/banca/prova/faltam); 82 vinculos de cadernos em itens de Contagem (migration 20261212140000).
+
 ## [Não lançado]
 
 ### Mapa ao vivo, vínculo de disciplinas e carga de editais (10/12/2026)
