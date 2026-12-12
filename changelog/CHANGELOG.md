@@ -240,3 +240,4 @@ Critérios de aceite verificados com SQL real (transações revertidas, nenhum d
 - 2026-12-12: Mapa: nivel por item do edital (coluna 'a registrar' passa a mostrar acertos/questoes dos cadernos vinculados em exam_topic_question_sets); itens ganham 'pos' (migration 20261212100000); concursoService.getMapaConcurso devolve porTopico.
 - 2026-12-12: MA: 11 cadernos estudados vinculados a itens do edital (migration 20261212110000).
 - 2026-12-12: Mapa MA: pendencias atualizadas (migration 20261212120000).
+- 2026-12-12: Contagem/MG (IBGP) reativado: status ativo, 44 topicos do edital 516, 3 eventos e Mapa (migration 20261212130000); mapaPage aceita 'mult' por linha na tabela de prioridade.

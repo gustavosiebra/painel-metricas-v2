@@ -220,7 +220,8 @@ function montar({ exam, config: cfg, diagPorNome, porDisc, porTopico }) {
     if (r.discs) { const a = agg(r.discs); u = a.q ? (100 * a.ac) / a.q : null; }
     else if (r.pct != null) u = r.pct;
     const e = r.q != null && u != null ? r.q * (1 - u / 100) : null;
-    return { ...r, u, f, e, gp: e != null ? e * P.mult : null, pot: r.q != null ? r.q * P.mult : null };
+    const mult = r.mult ?? P.mult; // peso por linha (ex.: Contagem tem pesos 3, 2 e 1 por bloco)
+    return { ...r, u, f, e, gp: e != null ? e * mult : null, pot: r.q != null ? r.q * mult : null };
   });
   lin.sort((a, b) => (b.gp ?? -1) - (a.gp ?? -1));
   const prio = lin
