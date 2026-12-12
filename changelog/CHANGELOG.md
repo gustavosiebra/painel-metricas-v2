@@ -239,3 +239,4 @@ Critérios de aceite verificados com SQL real (transações revertidas, nenhum d
 - 2026-12-12: Mapa: card 'Pontos cegos' trocado por 'Horas de estudo' (live=horas em mapaPage.js; migration 20261212090000).
 - 2026-12-12: Mapa: nivel por item do edital (coluna 'a registrar' passa a mostrar acertos/questoes dos cadernos vinculados em exam_topic_question_sets); itens ganham 'pos' (migration 20261212100000); concursoService.getMapaConcurso devolve porTopico.
 - 2026-12-12: MA: 11 cadernos estudados vinculados a itens do edital (migration 20261212110000).
+- 2026-12-12: Mapa MA: pendencias atualizadas (migration 20261212120000).
