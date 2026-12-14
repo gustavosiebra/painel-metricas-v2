@@ -1081,7 +1081,6 @@
 .cal-item > i { margin-top: 6px; flex: none; }
 .cal-item__txt { flex: 1; min-width: 0; font-size: 13px; display: flex; flex-direction: column; }
 .cal-item__txt small { color: var(--color-text-muted); }
-.cal-aviso { font-size: 11px; color: #b45309; font-weight: 600; }
 .cal-ok { background: none; border: 1px solid var(--color-border); border-radius: 6px; cursor: pointer; color: var(--color-text-muted); }
 .cal-vazio { color: var(--color-text-muted); font-size: 13px; }
 

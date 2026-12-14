@@ -1,7 +1,7 @@
 // Calendário "Datas importantes" do Dashboard (10/12/2026).
 // Cada dia mostra pontos por evento (vermelho = prova, azul = demais, cinza = minha data).
-// Dias com 2+ eventos ganham fundo destacado; na lista, eventos a até 3 dias de outro
-// recebem o aviso "perto de outra data".
+// Dias com 2+ eventos ganham fundo destacado. (O aviso "perto de outra data" na lista
+// saiu em 14/12/2026, pedido do usuário: não ajudava a decidir nada.)
 
 import { listEventos, criarEvento, setStatusEvento } from "../services/eventosService.js";
 
@@ -52,13 +52,6 @@ export async function montarCalendario(root) {
     return diaSel ? lista.filter((e) => e.date === diaSel || e.dateEnd === diaSel) : lista;
   }
 
-  function aviso(ev, todos) {
-    const outros = todos.filter((o) => o.id !== ev.id && Math.abs(diasEntre(ev.date, o.date)) <= 3);
-    if (!outros.length) return "";
-    const mesmoDia = outros.some((o) => o.date === ev.date);
-    return `<span class="cal-aviso">${mesmoDia ? "mesmo dia de outra data" : "perto de outra data"}</span>`;
-  }
-
   function grade() {
     const y = ref.getFullYear();
     const m = ref.getMonth();
@@ -78,7 +71,6 @@ export async function montarCalendario(root) {
 
   function render() {
     const lista = doMes();
-    const todosPend = pendentes();
     const itens = lista.length
       ? lista
           .map((e) => {
@@ -88,8 +80,7 @@ export async function montarCalendario(root) {
             return `<li class="cal-item${e.status === "feito" ? " cal-item--feito" : ""}">
               <i style="background:${e.status === "feito" ? "#b8c0cc" : corDe(e.tipo)}"></i>
               <div class="cal-item__txt"><strong>${esc(e.title)}</strong>
-                <small>${e.examName ? esc(e.examName) + " · " : ""}${quando} · ${falta}</small>
-                ${aviso(e, todosPend)}</div>
+                <small>${e.examName ? esc(e.examName) + " · " : ""}${quando} · ${falta}</small></div>
               ${e.status === "pendente" ? `<button type="button" class="cal-ok" data-feito="${e.id}" title="Marcar como feito">✓</button>` : ""}
             </li>`;
           })
