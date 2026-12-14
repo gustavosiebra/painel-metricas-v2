@@ -67,7 +67,6 @@ const GRUPOS = [
 // ícones, cabeçalho e rodapé da gaveta ficam escondidos por CSS (>640px).
 // Ícones de linha inline (24x24, traço currentColor) — sem biblioteca nem imagem.
 const ICONES = {
-  "/dashboard": '<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/>',
   "/sessoes/nova": '<circle cx="12" cy="12" r="10"/><path d="M12 8v8M8 12h8"/>',
   "/mapa": '<path d="M1 6v16l7-4 8 4 7-4V2l-7 4-8-4-7 4z"/><path d="M8 2v16M16 6v16"/>',
   "/historico": '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
@@ -110,9 +109,9 @@ export function renderNavbar(activeRoute) {
     ...LINKS_DIRETOS_DEPOIS.map((l) => link(l)),
   ].join("");
 
-  // Só a gaveta mobile usa estes três blocos (cabeçalho, "Página Inicial",
-  // rodapé); o CSS os esconde em telas largas.
-  const inicioHtml = link({ path: "/dashboard", label: "Página Inicial" }, " nav-link--so-gaveta");
+  // Só a gaveta mobile usa estes dois blocos (cabeçalho e rodapé); o CSS os
+  // esconde em telas largas. Sem "Página Inicial" (14/12/2026, pedido do
+  // usuário): o título "Painel de Métricas" da barra já leva ao Dashboard.
   const gavetaCabecalho = `
     <div class="nav-drawer__head">
       <strong>Painel de Métricas</strong>
@@ -133,7 +132,7 @@ export function renderNavbar(activeRoute) {
         <button type="button" id="nav-toggle" class="nav-toggle" aria-label="Abrir menu" aria-expanded="false" aria-controls="app-nav">☰</button>
         <a href="#/dashboard" class="nav-link nav-link--brand${activeRoute === "/dashboard" ? " nav-link--active" : ""}" data-path="/dashboard"><strong>Painel de Métricas</strong></a>
         <div class="nav-backdrop" data-nav-close></div>
-        <nav class="app-nav" id="app-nav">${gavetaCabecalho}${inicioHtml}${navHtml}${gavetaRodape}</nav>
+        <nav class="app-nav" id="app-nav">${gavetaCabecalho}${navHtml}${gavetaRodape}</nav>
       </div>
       <div class="navbar-right">
         <span id="display-name-label" class="navbar-name" data-edit-name title="Clique para editar o nome de exibição">${escapeHtml(shownName)}</span>

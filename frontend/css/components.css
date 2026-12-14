@@ -512,8 +512,7 @@
 .nav-ico,
 .nav-drawer__head,
 .nav-drawer__foot,
-.nav-backdrop,
-.nav-link--so-gaveta {
+.nav-backdrop {
   display: none;
 }
 
@@ -632,10 +631,6 @@
     display: inline-flex;
     flex: 0 0 auto;
   }
-  .nav-link--so-gaveta {
-    display: flex;
-  }
-
   .nav-drawer__foot {
     display: flex;
     align-items: center;
