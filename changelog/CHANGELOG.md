@@ -1,5 +1,7 @@
 # Changelog
 
+- 2026-12-14: menu mobile (ate 640px) vira gaveta lateral: itens com icone SVG, item ativo com barra a esquerda, secoes recolhiveis, usuario e Sair no rodape, fundo escurecido e trava de rolagem. Desktop inalterado (navbar.js, components.css).
+
 - 2026-12-12: Mapas de Boa Viagem e Contagem padronizados pelo modelo do Maranhao (pos por item, cards nivel/horas/banca/prova/faltam); 82 vinculos de cadernos em itens de Contagem (migration 20261212140000).
 
 ## [Não lançado]

@@ -61,22 +61,41 @@ const GRUPOS = [
   },
 ];
 
+// 14/12/2026 (pedido do usuário): no celular o menu vira uma gaveta lateral
+// (estilo de app: itens grandes com ícone, item ativo com barra à esquerda,
+// seções recolhíveis, usuário e Sair no rodapé). No computador nada muda:
+// ícones, cabeçalho e rodapé da gaveta ficam escondidos por CSS (>640px).
+// Ícones de linha inline (24x24, traço currentColor) — sem biblioteca nem imagem.
+const ICONES = {
+  "/dashboard": '<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/>',
+  "/sessoes/nova": '<circle cx="12" cy="12" r="10"/><path d="M12 8v8M8 12h8"/>',
+  "/mapa": '<path d="M1 6v16l7-4 8 4 7-4V2l-7 4-8-4-7 4z"/><path d="M8 2v16M16 6v16"/>',
+  "/historico": '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+  "/sessoes": '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+  "/simulados": '<path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M9 14l2 2 4-4"/>',
+  "/planejamento": '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+  "/catalogo": '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
+  "/edital": '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/>',
+  "/parametros": '<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',
+};
+const icone = (path) =>
+  `<span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONES[path] || ""}</svg></span>`;
+
 export function renderNavbar(activeRoute) {
   const { user, isAdmin, displayName } = getState();
   const shownName = displayName || user?.email || "";
 
   const link = (l, extraClasse = "") =>
-    `<a href="#${l.path}" class="nav-link${extraClasse}${activeRoute === l.path ? " nav-link--active" : ""}" data-path="${l.path}">${l.label}</a>`;
+    `<a href="#${l.path}" class="nav-link${extraClasse}${activeRoute === l.path ? " nav-link--active" : ""}" data-path="${l.path}">${icone(l.path)}<span class="nav-link__txt">${l.label}</span></a>`;
 
   const grupoHtml = (g) => {
     const temAtivo = g.itens.some((i) => i.path === activeRoute);
     return `
-      <div class="nav-group">
+      <div class="nav-group${temAtivo ? " nav-group--tem-ativo" : ""}">
         <button type="button" class="nav-link nav-group__btn${temAtivo ? " nav-link--active" : ""}" aria-expanded="false" aria-haspopup="true">
-          ${g.label}<span class="nav-group__seta" aria-hidden="true">▾</span>
+          <span class="nav-link__txt">${g.label}</span><span class="nav-group__seta" aria-hidden="true">▾</span>
         </button>
         <div class="nav-dropdown">
-          <span class="nav-dropdown__titulo">${g.label}</span>
           ${g.itens.map((i) => link(i, " nav-dropdown__item")).join("")}
         </div>
       </div>`;
@@ -91,17 +110,35 @@ export function renderNavbar(activeRoute) {
     ...LINKS_DIRETOS_DEPOIS.map((l) => link(l)),
   ].join("");
 
+  // Só a gaveta mobile usa estes três blocos (cabeçalho, "Página Inicial",
+  // rodapé); o CSS os esconde em telas largas.
+  const inicioHtml = link({ path: "/dashboard", label: "Página Inicial" }, " nav-link--so-gaveta");
+  const gavetaCabecalho = `
+    <div class="nav-drawer__head">
+      <strong>Painel de Métricas</strong>
+      <button type="button" class="nav-drawer__close" data-nav-close aria-label="Fechar menu">✕</button>
+    </div>`;
+  const gavetaRodape = `
+    <div class="nav-drawer__foot">
+      <div class="nav-drawer__user">
+        <span class="nav-drawer__name" data-edit-name title="Toque para editar o nome de exibição">${escapeHtml(shownName)}</span>
+        <span class="nav-drawer__role">${isAdmin ? "Admin" : "Aluno"}</span>
+      </div>
+      <button type="button" class="nav-drawer__logout" data-logout>Sair</button>
+    </div>`;
+
   return `
     <header class="app-topbar">
       <div class="navbar-left">
         <button type="button" id="nav-toggle" class="nav-toggle" aria-label="Abrir menu" aria-expanded="false" aria-controls="app-nav">☰</button>
         <a href="#/dashboard" class="nav-link nav-link--brand${activeRoute === "/dashboard" ? " nav-link--active" : ""}" data-path="/dashboard"><strong>Painel de Métricas</strong></a>
-        <nav class="app-nav" id="app-nav">${navHtml}</nav>
+        <div class="nav-backdrop" data-nav-close></div>
+        <nav class="app-nav" id="app-nav">${gavetaCabecalho}${inicioHtml}${navHtml}${gavetaRodape}</nav>
       </div>
       <div class="navbar-right">
-        <span id="display-name-label" class="navbar-name" title="Clique para editar o nome de exibição">${escapeHtml(shownName)}</span>
+        <span id="display-name-label" class="navbar-name" data-edit-name title="Clique para editar o nome de exibição">${escapeHtml(shownName)}</span>
         <span style="margin-right:16px;">${isAdmin ? " (admin)" : ""}</span>
-        <button id="logout-btn" class="btn-link" style="color:#fff;">Sair</button>
+        <button id="logout-btn" class="btn-link" data-logout style="color:#fff;">Sair</button>
       </div>
     </header>
   `;
@@ -110,12 +147,30 @@ export function renderNavbar(activeRoute) {
 export function wireNavbar(container) {
   const appNav = container.querySelector("#app-nav");
   const navToggle = container.querySelector("#nav-toggle");
+  const MOBILE = "(max-width: 640px)";
+
+  // Gaveta mobile: abre/fecha o menu e trava a rolagem da página por baixo
+  // (classe no body; sem isso o conteúdo rola atrás da gaveta).
+  const definirGaveta = (aberta) => {
+    if (!appNav) return;
+    appNav.classList.toggle("app-nav--open", aberta);
+    document.body.classList.toggle("nav-aberta", aberta);
+    if (navToggle) navToggle.setAttribute("aria-expanded", String(aberta));
+  };
   if (navToggle && appNav) {
-    navToggle.addEventListener("click", () => {
-      const aberto = appNav.classList.toggle("app-nav--open");
-      navToggle.setAttribute("aria-expanded", String(aberto));
+    navToggle.addEventListener("click", (e) => {
+      e.stopPropagation();
+      definirGaveta(!appNav.classList.contains("app-nav--open"));
     });
   }
+  container.querySelectorAll("[data-nav-close]").forEach((el) =>
+    el.addEventListener("click", (e) => {
+      e.stopPropagation();
+      definirGaveta(false);
+    }),
+  );
+  // Página nova ou re-render: nunca herdar a trava de rolagem da tela anterior.
+  document.body.classList.remove("nav-aberta");
 
   // Dropdowns por clique, não por hover: hover não existe em toque, e um menu
   // que abre sozinho ao passar o mouse atrapalha quem só está indo pro link
@@ -139,11 +194,28 @@ export function wireNavbar(container) {
       btn.setAttribute("aria-expanded", String(abrindo));
     });
   }
+  // No celular, a seção do item ativo já abre expandida (a gaveta mostra só
+  // seções recolhíveis; o usuário vê onde está sem tocar em nada).
+  if (window.matchMedia(MOBILE).matches) {
+    for (const g of grupos) {
+      if (g.classList.contains("nav-group--tem-ativo")) {
+        g.classList.add("nav-group--aberto");
+        g.querySelector(".nav-group__btn")?.setAttribute("aria-expanded", "true");
+      }
+    }
+  }
   // Clique fora fecha. Sem isso o dropdown fica aberto atravessando a tela
-  // seguinte — mesmo bug que o menu mobile já teve em 13/07/2026.
-  document.addEventListener("click", () => fecharGrupos(null));
+  // seguinte — mesmo bug que o menu mobile já teve em 13/07/2026. Dentro da
+  // gaveta mobile o clique em área vazia não deve recolher as seções.
+  document.addEventListener("click", (e) => {
+    if (window.matchMedia(MOBILE).matches && e.target.closest?.(".app-nav")) return;
+    fecharGrupos(null);
+  });
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") fecharGrupos(null);
+    if (e.key === "Escape") {
+      fecharGrupos(null);
+      definirGaveta(false);
+    }
   });
 
   container.querySelectorAll(".nav-link[data-path]").forEach((el) => {
@@ -152,21 +224,20 @@ export function wireNavbar(container) {
       // Fecha o menu mobile e os dropdowns ao navegar (13/07/2026) — sem isso,
       // o menu aberto atravessava pra tela seguinte, sobrando visível por cima
       // do conteúdo novo até o usuário fechar manualmente.
-      if (appNav) {
-        appNav.classList.remove("app-nav--open");
-        if (navToggle) navToggle.setAttribute("aria-expanded", "false");
-      }
+      definirGaveta(false);
       fecharGrupos(null);
       navigate(el.dataset.path);
     });
   });
 
-  const logoutBtn = container.querySelector("#logout-btn");
-  if (logoutBtn) logoutBtn.addEventListener("click", () => signOut());
+  container.querySelectorAll("[data-logout]").forEach((el) =>
+    el.addEventListener("click", () => signOut()),
+  );
 
   // Atalho inline de edição do nome (perfil ainda não tem tela própria).
-  const nameLabel = container.querySelector("#display-name-label");
-  if (nameLabel) {
+  // Vale para o nome da barra (desktop) e o da gaveta (mobile).
+  const nameLabels = [...container.querySelectorAll("[data-edit-name]")];
+  for (const nameLabel of nameLabels) {
     nameLabel.addEventListener("click", async () => {
       const { user, displayName } = getState();
       if (!user) return;
@@ -177,7 +248,7 @@ export function wireNavbar(container) {
       try {
         await updateDisplayName(user.id, trimmed);
         setState({ displayName: trimmed });
-        nameLabel.textContent = trimmed;
+        nameLabels.forEach((n) => (n.textContent = trimmed));
       } catch (err) {
         window.alert("Erro ao salvar nome: " + (err.message || "desconhecido"));
       }
