@@ -9,11 +9,11 @@ import {
   getComparativoBanca,
   getComparativoConcurso,
 } from "../services/historyService.js";
-import { formatPct, formatDeltaPct } from "../utils/format.js";
-import { calcularTendencia, ultimosMeses, MIN_N_JANELA } from "../utils/tendencia.js";
+import { formatPct } from "../utils/format.js";
 import { escapeHtml } from "../utils/html.js";
 
 const charts = {};
+const TODAS = "__todas__"; // opção do filtro: soma de todas as disciplinas
 
 export async function renderHistoryPage(container) {
   container.innerHTML = `
@@ -22,7 +22,6 @@ export async function renderHistoryPage(container) {
         ${renderNavbar("/historico")}
         <main class="app-content">
           <h2 class="form-title">Histórico</h2>
-          <div id="geral-section"><p>Carregando visão geral…</p></div>
           <div class="card card--form" style="margin-bottom:16px;">
             <div class="form-field">
               <label for="discipline-filter">Disciplina</label>
@@ -37,7 +36,6 @@ export async function renderHistoryPage(container) {
   `;
   wireNavbar(container);
 
-  const geralSection = container.querySelector("#geral-section");
   const disciplineFilter = container.querySelector("#discipline-filter");
   const disciplineSection = container.querySelector("#discipline-section");
   const comparativosSection = container.querySelector("#comparativos-section");
@@ -50,108 +48,13 @@ export async function renderHistoryPage(container) {
     return;
   }
 
-  disciplineFilter.innerHTML = `<option value="">Selecione…</option>${disciplines
+  disciplineFilter.innerHTML = `<option value="">Selecione…</option><option value="${TODAS}">Todas as disciplinas (agrupado)</option>${disciplines
     .map((d) => `<option value="${d.id}">${escapeHtml(d.name)}</option>`)
     .join("")}`;
 
   disciplineFilter.addEventListener("change", () => renderDisciplineSection(disciplineFilter.value));
 
-  await renderGeral();
   await renderComparativos();
-
-  // Visão geral: todas as disciplinas de uma vez (evolução mensal + tendência).
-  // Os números vêm de v_evolucao_mensal; a regra da tendência está em utils/tendencia.js.
-  async function renderGeral() {
-    let linhas;
-    try {
-      linhas = await getEvolucaoMensal(null);
-    } catch (err) {
-      geralSection.innerHTML = `<div class="alert alert--error">Erro ao carregar a visão geral: ${escapeHtml(err.message)}</div>`;
-      return;
-    }
-    if (linhas.length === 0) {
-      geralSection.innerHTML = "";
-      return;
-    }
-
-    const porDisc = new Map();
-    const total = new Map();
-    for (const r of linhas) {
-      if (!porDisc.has(r.discipline_id)) porDisc.set(r.discipline_id, { nome: r.disciplina_nome, meses: [] });
-      porDisc.get(r.discipline_id).meses.push(r);
-      const k = String(r.mes).slice(0, 7);
-      const t = total.get(k) || { mes: r.mes, questoes_total: 0, acertos_total: 0 };
-      t.questoes_total += Number(r.questoes_total) || 0;
-      t.acertos_total += Number(r.acertos_total) || 0;
-      total.set(k, t);
-    }
-
-    const grupos = [{ nome: "Todas as disciplinas", meses: [...total.values()], destaque: true }];
-    const ordenadas = [...porDisc.values()]
-      .map((g) => ({ ...g, soma: g.meses.reduce((a, m) => a + (Number(m.questoes_total) || 0), 0) }))
-      .sort((a, b) => b.soma - a.soma);
-    grupos.push(...ordenadas);
-
-    const janela = ultimosMeses(8);
-    const trs = grupos.map((g) => linhaGeral(g, janela)).join("");
-    geralSection.innerHTML = `
-      <div class="card" style="margin-bottom:16px;">
-        <h3 style="margin-top:0;">Todas as disciplinas: evolução e tendência</h3>
-        <div style="overflow-x:auto;">
-          <table class="data-table">
-            <tr><th>Disciplina</th><th>Questões</th><th>Evolução (8 meses)</th><th>Último mês</th><th>Tendência</th></tr>
-            ${trs}
-          </table>
-        </div>
-        <p style="color:var(--color-text-muted); font-size:13px; margin-bottom:0;">
-          Evolução: % de acerto de cada mês. Tendência: acerto dos 2 últimos meses contra os 2 anteriores, com questões somadas.
-          Só aparece ↑ ou ↓ se a diferença for distinguível de ruído (90% de confiança) e houver ao menos ${MIN_N_JANELA} questões
-          em cada janela; senão fica "estável" ou "poucos dados". Mede acerto em questões, simulados, provas e discursivas.
-        </p>
-      </div>
-    `;
-  }
-
-  function linhaGeral(g, janela) {
-    const porMes = new Map(g.meses.map((m) => [String(m.mes).slice(0, 7), m]));
-    const valores = janela.map((k) => {
-      const m = porMes.get(k);
-      return m && Number(m.questoes_total) > 0 ? (100 * Number(m.acertos_total)) / Number(m.questoes_total) : null;
-    });
-    const totalQ = g.meses.reduce((a, m) => a + (Number(m.questoes_total) || 0), 0);
-
-    const comDado = g.meses
-      .filter((m) => Number(m.questoes_total) > 0)
-      .sort((a, b) => String(a.mes).localeCompare(String(b.mes)));
-    const ultimo = comDado[comDado.length - 1];
-    const ultimoTxt = ultimo
-      ? `${formatPct((100 * Number(ultimo.acertos_total)) / Number(ultimo.questoes_total))} <span style="color:var(--color-text-muted);">(${ultimo.questoes_total} q, ${String(ultimo.mes).slice(5, 7)}/${String(ultimo.mes).slice(0, 4)})</span>`
-      : "—";
-
-    const t = calcularTendencia(g.meses);
-    let tendTxt;
-    if (t.direcao === "insuficiente") {
-      tendTxt = `<span style="color:var(--color-text-muted);">poucos dados</span>`;
-    } else {
-      const rotulo = { alta: "↑ melhorando", queda: "↓ piorando", estavel: "→ estável" }[t.direcao];
-      const cor = { alta: "var(--color-success)", queda: "var(--color-error)", estavel: "var(--color-text-muted)" }[t.direcao];
-      tendTxt = `<span style="color:${cor}; font-weight:600;">${rotulo}</span> <span style="color:var(--color-text-muted);">${escapeHtml(formatDeltaPct(t.delta))}</span>`;
-    }
-    const dica =
-      t.recente.pct != null && t.anterior.pct != null
-        ? `2 últimos meses: ${formatPct(t.recente.pct)} (${t.recente.q} q) · 2 anteriores: ${formatPct(t.anterior.pct)} (${t.anterior.q} q)`
-        : `2 últimos meses: ${t.recente.q} q · 2 anteriores: ${t.anterior.q} q`;
-
-    return `
-      <tr${g.destaque ? ' style="font-weight:600; background:var(--color-bg);"' : ""}>
-        <td>${escapeHtml(g.nome)}</td>
-        <td>${totalQ}</td>
-        <td>${sparkline(valores, janela)}</td>
-        <td>${ultimoTxt}</td>
-        <td title="${escapeHtml(dica)}">${tendTxt}</td>
-      </tr>
-    `;
-  }
 
   async function renderDisciplineSection(disciplineId) {
     if (!disciplineId) {
@@ -161,7 +64,12 @@ export async function renderHistoryPage(container) {
     disciplineSection.innerHTML = `<p>Carregando…</p>`;
     let evolucao, mediaMovel;
     try {
-      [evolucao, mediaMovel] = await Promise.all([getEvolucaoMensal(disciplineId), getMediaMovelSemanal(disciplineId)]);
+      const agrupado = disciplineId === TODAS;
+      [evolucao, mediaMovel] = await Promise.all([
+        getEvolucaoMensal(agrupado ? null : disciplineId),
+        getMediaMovelSemanal(agrupado ? null : disciplineId),
+      ]);
+      if (agrupado) evolucao = somarPorMes(evolucao);
     } catch (err) {
       disciplineSection.innerHTML = `<div class="alert alert--error">Erro: ${escapeHtml(err.message)}</div>`;
       return;
@@ -253,32 +161,21 @@ export async function renderHistoryPage(container) {
   }
 }
 
-// Mini gráfico de linha (SVG) com o % de acerto mensal; meses sem dado quebram a linha.
-function sparkline(valores, meses) {
-  const W = 120;
-  const H = 30;
-  const pad = 4;
-  const passo = (W - 2 * pad) / (valores.length - 1);
-  const y = (v) => H - pad - (v / 100) * (H - 2 * pad);
-  let caminho = "";
-  let anteriorNulo = true;
-  const pontos = [];
-  valores.forEach((v, i) => {
-    if (v == null) {
-      anteriorNulo = true;
-      return;
-    }
-    const x = pad + i * passo;
-    caminho += `${anteriorNulo ? "M" : "L"}${x.toFixed(1)},${y(v).toFixed(1)} `;
-    anteriorNulo = false;
-    pontos.push(`<circle cx="${x.toFixed(1)}" cy="${y(v).toFixed(1)}" r="2.2" fill="#1f3864"><title>${escapeHtml(meses[i])}: ${formatPct(v)}</title></circle>`);
-  });
-  if (pontos.length === 0) return `<span style="color:var(--color-text-muted);">—</span>`;
-  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Evolução mensal do % de acerto">
-    <line x1="${pad}" y1="${y(70).toFixed(1)}" x2="${W - pad}" y2="${y(70).toFixed(1)}" stroke="#e2e4e9" stroke-dasharray="3 3"/>
-    <path d="${caminho.trim()}" fill="none" stroke="#1f3864" stroke-width="1.6"/>
-    ${pontos.join("")}
-  </svg>`;
+// Junta as linhas (mês x disciplina) de v_evolucao_mensal em uma linha por mês, somando acertos e questões
+// (não média de percentuais). A média móvel já vem agrupada do banco quando o filtro é nulo.
+function somarPorMes(linhas) {
+  const porMes = new Map();
+  for (const r of linhas) {
+    const k = String(r.mes);
+    const m = porMes.get(k) || { mes: r.mes, questoes_total: 0, acertos_total: 0 };
+    m.questoes_total += Number(r.questoes_total) || 0;
+    m.acertos_total += Number(r.acertos_total) || 0;
+    porMes.set(k, m);
+  }
+  return [...porMes.values()]
+    .filter((m) => m.questoes_total > 0)
+    .map((m) => ({ ...m, pct_acerto: (100 * m.acertos_total) / m.questoes_total }))
+    .sort((a, b) => String(a.mes).localeCompare(String(b.mes)));
 }
 
 function renderBarChart(key, canvas, { labels, label, data }) {

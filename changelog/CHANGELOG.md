@@ -1,6 +1,6 @@
 # Changelog
 
-- 2026-12-15: Historico: nova visao geral "Todas as disciplinas" (evolucao mensal em mini grafico, ultimo mes e tendencia). Tendencia = acerto dos 2 ultimos meses contra os 2 anteriores, so marca alta/queda com z>=1,2816 e >=30 questoes por janela (utils/tendencia.js, com testes).
+- 2026-12-15: Historico: filtro de disciplina ganha a opcao "Todas as disciplinas (agrupado)", com os mesmos graficos (evolucao mensal e media movel semanal) somando todas as disciplinas.
 
 - 2026-12-16: Auditoria D5/C2: removidas 2.400 sessoes sinteticas da conta de teste (migration remove_dados_sinteticos_conta_teste); removidos weightPage.js e adminDictionaryPage.js (codigo morto).
 
