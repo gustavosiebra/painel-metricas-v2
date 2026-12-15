@@ -190,6 +190,70 @@ function montar({ exam, config: cfg, diagPorNome, porDisc, porTopico }) {
     })
     .join("");
 
+  // ---- 0. situação: onde estou (cobertura) e como estou (nível, horas, questões) ----
+  // 15/12/2026 (pedido do usuário). Substitui os cards "Meu nível" e "Horas de estudo".
+  // Cobertura é por ITEM do edital, usando as questões dos cadernos vinculados ao item (porTopico)
+  // ou o nível fixo da config (i.lvl). Peso = incidência no TEC (i.n). Item sem vínculo conta como não visto.
+  const wilson = (ac, q) => {
+    if (!q) return 0;
+    const z = 1.2816, p = ac / q;
+    return (100 * (p + (z * z) / (2 * q) - z * Math.sqrt((p * (1 - p)) / q + (z * z) / (4 * q * q)))) / (1 + (z * z) / q);
+  };
+  const cob = { e: { N: 0, t: 0, a: 0, c: 0, W: 0, Wt: 0, Wa: 0, Wc: 0, semVinc: 0, semPeso: 0 }, g: { N: 0, t: 0, a: 0, c: 0, W: 0, Wt: 0, Wa: 0, Wc: 0, semVinc: 0, semPeso: 0 } };
+  for (const s of cfg.secoes) {
+    const k = s.tipo === "e" ? "e" : "g";
+    for (const g of s.grupos) {
+      for (const i of g.itens) {
+        const temLink = i.pos != null && porTopico.has(i.pos);
+        if (i.pos == null && !i.lvl) continue; // linha que não é item do edital (ex.: "Sem classificação")
+        const d = i.lvl ? { q: i.lvl.q, ac: i.lvl.ac } : temLink ? porTopico.get(i.pos) : { q: 0, ac: 0 };
+        const w = i.n || 0;
+        const c = cob[k];
+        c.N++; c.W += w;
+        if (!i.lvl && !temLink) c.semVinc++;
+        if (!w) c.semPeso++;
+        if (d.q > 0) { c.t++; c.Wt += w; }
+        if (d.q >= 30) { c.a++; c.Wa += w; }
+        if (d.q >= 30 && wilson(d.ac, d.q) >= 70) { c.c++; c.Wc += w; }
+      }
+    }
+  }
+  const tot = {};
+  for (const f of ["N", "t", "a", "c", "semVinc", "semPeso"]) tot[f] = cob.e[f] + cob.g[f];
+  const celCob = (x, w, n, W) => {
+    const p = x.N ? (100 * x[n]) / x.N : 0;
+    const pw = W && x.W ? (100 * x[w]) / x.W : null;
+    const principal = pw != null ? pw : p;
+    return `${barra(principal, "b")} <b>${fmt(principal)}%</b><div class="sm">${x[n]} de ${x.N} itens${pw != null ? ` · ${fmt(p)}% dos itens` : ""}</div>`;
+  };
+  const linhaCob = (rot, tag, x, ponderado) =>
+    `<tr><td>${tag ? `<span class="tag ${tag}">${rot}</span>` : `<b>${rot}</b>`}<td>${celCob(x, "Wt", "t", ponderado)}<td>${celCob(x, "Wa", "a", ponderado)}<td>${celCob(x, "Wc", "c", ponderado)}</tr>`;
+  const sCob = `<h2>Onde estou: cobertura do edital</h2>
+    <div class="tw"><table><thead><tr><th>Bloco<th>Estudado<br><span class="sm" style="color:#fff">≥ 1 questão</span><th>Com amostra<br><span class="sm" style="color:#fff">≥ 30 questões</span><th>Consolidado<br><span class="sm" style="color:#fff">≥ 30 q e Wilson ≥ 70%</span></thead>
+      ${linhaCob("ESPECÍFICAS", "e", cob.e, true)}${linhaCob("GERAIS", "g", cob.g, true)}${linhaCob("Total", "", { ...tot, W: 0 }, false)}</table></div>
+    <div class="sub">Percentual em destaque = peso pela incidência no TEC (o que mais cai pesa mais); embaixo, quantos itens do edital. Total é por itens: as bases do TEC de gerais e específicas não se comparam. Estudo = questões dos cadernos vinculados ao item. <b>${tot.semVinc} de ${tot.N} itens sem caderno vinculado</b> contam como não vistos, mesmo que você tenha estudado; ${tot.semPeso} itens sem contagem no TEC não pesam na ponderação.</div>`;
+
+  const tagDe = (k) => cfg.ded.rows.filter((r) => r.tag === k && r.disc);
+  const somaDisc = (rows, f) => [...new Set(rows.map((r) => r.disc))].reduce((a, n) => a + (porDisc.get(n)?.[f] || 0), 0);
+  const nomesDisc = (rows) => [...new Set(rows.map((r) => r.disc))];
+  const aggRows = (rows) => agg(nomesDisc(rows));
+  let hcTot = 0, qcTot = 0, acTot = 0;
+  for (const x of porDisc.values()) { hcTot += x.horasConcurso; qcTot += x.qConcurso; acTot += x.acConcurso; }
+  const horasUteis = (rows) => nomesDisc(rows).filter((n) => !(cfg.horas?.ignorar || []).includes(n)).reduce((a, n) => a + hDisc(n), 0);
+  const hcSemDisc = hcTot - somaDisc(tagDe("e"), "horasConcurso") - somaDisc(tagDe("g"), "horasConcurso");
+  const linhaSit = (rot, tag, rows, total) => {
+    const lv = total ? agg(rowsDisc) : aggRows(rows);
+    const hc = total ? hcTot : somaDisc(rows, "horasConcurso");
+    const qc = total ? qcTot : somaDisc(rows, "qConcurso");
+    const ac = total ? acTot : somaDisc(rows, "acConcurso");
+    const hu = total ? horasUteis(cfg.ded.rows.filter((r) => r.disc)) : horasUteis(rows);
+    return `<tr><td>${tag ? `<span class="tag ${tag}">${rot}</span>` : `<b>${rot}</b>`}<td>${nivel(lv.ac, lv.q)}<td>${qc ? nivel(ac, qc) : `<span class="nd">0 questões</span>`}<td class="n">${fmt(hc, 1)} h<td class="n">${fmt(hu, 1)} h</tr>`;
+  };
+  const sSit = `<h2>Como estou e quanto estudei</h2>
+    <div class="tw"><table><thead><tr><th>Bloco<th>Nível no painel<br><span class="sm" style="color:#fff">todas as bancas</span><th>Feito para este concurso<br><span class="sm" style="color:#fff">questões em sessões deste concurso</span><th class="n">Horas neste concurso<th class="n">Horas úteis ao edital<br><span class="sm" style="color:#fff">todo o histórico</span></thead>
+      ${linhaSit("ESPECÍFICAS", "e", tagDe("e"))}${linhaSit("GERAIS", "g", tagDe("g"))}${linhaSit("Total", "", null, true)}</table></div>
+    <div class="sub">"Feito para este concurso" e "Horas neste concurso" contam só sessões marcadas com este concurso; "Horas úteis ao edital" soma o que você estudou nas disciplinas do edital em qualquer concurso. O total de horas deste concurso inclui ${fmt(Math.max(0, hcSemDisc), 1)} h sem disciplina (flashcards, correção, diagnósticos). Sessões sem caderno (simulados, prova oficial) não entram na cobertura por item.</div>`;
+
   // ---- 1. dedicação e nível ----
   const banca = (r) => {
     if (r.bancaTexto) return `<span class="nd">${esc(r.bancaTexto)}</span>`;
@@ -309,7 +373,7 @@ function montar({ exam, config: cfg, diagPorNome, porDisc, porTopico }) {
 
   const pend = `<h2>Pendências</h2><ol>${cfg.pend.map((p) => `<li>${p}</li>`).join("")}</ol>`;
 
-  return `<h1>${esc(cfg.title)}</h1><div class="sub">${esc(cfg.sub)}</div><div class="cards">${cards}</div>${s1}${sPrio}${secoes}${s4}${s5}${s6}${pend}`;
+  return `<h1>${esc(cfg.title)}</h1><div class="sub">${esc(cfg.sub)}</div><div class="cards">${cards}</div>${sCob}${sSit}${s1}${sPrio}${secoes}${s4}${s5}${s6}${pend}`;
 }
 
 

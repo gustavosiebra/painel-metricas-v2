@@ -70,7 +70,7 @@ export async function getMapaConcurso(examId) {
   const MEDIVEL = new Set(["questao", "simulado", "prova_oficial", "discursiva", "caderno_erros"]);
   const porDisc = new Map();
   const get = (nome) => {
-    if (!porDisc.has(nome)) porDisc.set(nome, { horasTotal: 0, horasConcurso: 0, qBancaUnica: 0, acBancaUnica: 0, qMulti: 0 });
+    if (!porDisc.has(nome)) porDisc.set(nome, { horasTotal: 0, horasConcurso: 0, qBancaUnica: 0, acBancaUnica: 0, qMulti: 0, qConcurso: 0, acConcurso: 0 });
     return porDisc.get(nome);
   };
   for (const s of sessoes.data || []) {
@@ -79,6 +79,14 @@ export async function getMapaConcurso(examId) {
     const h = Number(s.duration_minutes || 0) / 60;
     d.horasTotal += h;
     if (s.exam_id === examId) d.horasConcurso += h;
+    // Questões feitas em sessões marcadas com ESTE concurso (qualquer banca): "estudo feito para este concurso".
+    if (s.exam_id === examId && MEDIVEL.has(s.study_type)) {
+      const rc = Array.isArray(s.session_results) ? s.session_results[0] : s.session_results;
+      if (rc) {
+        d.qConcurso += Number(rc.questions_total || 0);
+        d.acConcurso += Number(rc.correct_total || 0);
+      }
+    }
     if (!MEDIVEL.has(s.study_type) || !boardId) continue;
     const res = Array.isArray(s.session_results) ? s.session_results[0] : s.session_results;
     if (!res) continue;

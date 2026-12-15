@@ -1,5 +1,7 @@
 # Changelog
 
+- 2026-12-15: Mapa: novo bloco "Onde estou: cobertura do edital" (estudado, com amostra, consolidado, por gerais/especificas/total, ponderado pela incidencia no TEC) e "Como estou e quanto estudei" (nivel, questoes e horas neste concurso, horas uteis ao edital). Cards "Meu nivel" e "Horas de estudo" removidos dos 3 Mapas (migration 20261215100000; concursoService.js e mapaPage.js).
+
 - 2026-12-15: Mapa, tabela "Minha dedicacao e meu nivel": colunas Edital e Disciplina no painel viram uma so (disciplina em destaque, item do edital em cinza quando difere); barras de nivel voltam a aparecer no celular (finas, acima do numero) (mapaPage.js).
 
 - 2026-12-14: Datas importantes (Dashboard): removido o aviso laranja "mesmo dia de outra data / perto de outra data" da lista de eventos (calendarioDatas.js, components.css).
