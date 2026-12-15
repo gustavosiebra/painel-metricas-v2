@@ -82,7 +82,10 @@ export async function renderMapaPage(container) {
   wireNavbar(container);
   const content = container.querySelector("#mapa-content");
   // Dica da barra: toque/clique abre, qualquer outro toque fecha.
-  content.addEventListener("click", (e) => mostrarDica(e.target.closest?.(".bar") || null));
+  // Computador: passar o mouse mostra e sair esconde (sem clicar). Celular: toque.
+  content.addEventListener("mouseover", (e) => { if (e.sourceCapabilities?.firesTouchEvents) return; const b = e.target.closest?.(".bar"); if (b) mostrarDica(b, true); });
+  content.addEventListener("mouseout", (e) => { if (e.target.closest?.(".bar")) mostrarDica(null); });
+  content.addEventListener("click", (e) => { if (e.pointerType === "mouse") return; mostrarDica(e.target.closest?.(".bar") || null); });
   content.addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && e.target.classList?.contains("bar")) { e.preventDefault(); mostrarDica(e.target); } });
 
   let concursos;
@@ -135,10 +138,10 @@ const fmt = (v, d = 0) => Number(v).toFixed(d).replace(".", ",");
 // Toque (celular) ou passar o mouse (computador) na barra mostra a porcentagem — útil quando a célula só tem números.
 function barra(p, cls, tip) {
   const t = esc(tip || `${fmt(p)}%`);
-  return `<span class="bar ${cls || cor(p)}" tabindex="0" title="${t}" data-tip="${t}"><i style="width:${Math.max(0, Math.min(100, Math.round(p)))}%"></i></span>`;
+  return `<span class="bar ${cls || cor(p)}" tabindex="0" data-tip="${t}"><i style="width:${Math.max(0, Math.min(100, Math.round(p)))}%"></i></span>`;
 }
 let dicaTimer = null;
-function mostrarDica(barEl) {
+function mostrarDica(barEl, fixa) {
   document.querySelectorAll(".mapa-dica").forEach((n) => n.remove());
   clearTimeout(dicaTimer);
   if (!barEl) return;
@@ -149,7 +152,7 @@ function mostrarDica(barEl) {
   d.style.left = `${Math.max(8, r.left + r.width / 2)}px`;
   d.style.top = `${Math.max(8, r.top - 32)}px`;
   document.body.appendChild(d);
-  dicaTimer = setTimeout(() => d.remove(), 2500);
+  if (!fixa) dicaTimer = setTimeout(() => d.remove(), 2500);
 }
 function nivel(ac, tot) {
   if (!tot) return `<span class="nd">sem dado</span>`;
