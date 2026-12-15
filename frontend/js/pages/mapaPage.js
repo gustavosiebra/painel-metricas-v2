@@ -31,7 +31,7 @@ const CSS = `
 .mapa td{padding:5px 8px;border-bottom:1px solid #e6ebf0;vertical-align:middle}
 .mapa tr.disc td{background:#e8eef5;border-top:2px solid #1f4e79}
 .mapa .n{text-align:right}.mapa .sm{font-size:11px;color:#5b6b7b}.mapa .it{width:90px}
-.mapa .bar{display:inline-block;width:90px;height:10px;background:#e3e8ee;border-radius:5px;vertical-align:middle;overflow:hidden;cursor:pointer;outline:none}
+.mapa .bar{display:inline-block;width:90px;height:10px;background:#e3e8ee;border-radius:5px;vertical-align:middle;overflow:hidden;outline:none}.mapa .bar[data-tip]{cursor:pointer}
 .mapa-dica{position:fixed;z-index:9999;transform:translateX(-50%);background:#1c2733;color:#fff;font-size:12px;font-weight:600;padding:4px 9px;border-radius:6px;pointer-events:none;box-shadow:0 2px 6px #0004;white-space:nowrap}
 .mapa details.det{margin-top:22px;background:#fff;border-radius:6px;box-shadow:0 1px 3px #0001;padding:6px 12px}
 .mapa details.det summary{cursor:pointer;font-weight:600;color:#1f4e79;padding:4px 0}
@@ -83,10 +83,10 @@ export async function renderMapaPage(container) {
   const content = container.querySelector("#mapa-content");
   // Dica da barra: toque/clique abre, qualquer outro toque fecha.
   // Computador: passar o mouse mostra e sair esconde (sem clicar). Celular: toque.
-  content.addEventListener("mouseover", (e) => { if (e.sourceCapabilities?.firesTouchEvents) return; const b = e.target.closest?.(".bar"); if (b) mostrarDica(b, true); });
-  content.addEventListener("mouseout", (e) => { if (e.target.closest?.(".bar")) mostrarDica(null); });
-  content.addEventListener("click", (e) => { if (e.pointerType === "mouse") return; mostrarDica(e.target.closest?.(".bar") || null); });
-  content.addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && e.target.classList?.contains("bar")) { e.preventDefault(); mostrarDica(e.target); } });
+  content.addEventListener("mouseover", (e) => { if (e.sourceCapabilities?.firesTouchEvents) return; const b = e.target.closest?.(".bar[data-tip]"); if (b) mostrarDica(b, true); });
+  content.addEventListener("mouseout", (e) => { if (e.target.closest?.(".bar[data-tip]")) mostrarDica(null); });
+  content.addEventListener("click", (e) => { if (e.pointerType === "mouse") return; mostrarDica(e.target.closest?.(".bar[data-tip]") || null); });
+  content.addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && e.target.dataset?.tip) { e.preventDefault(); mostrarDica(e.target); } });
 
   let concursos;
   try {
@@ -137,8 +137,9 @@ const cor = (p) => (p >= 75 ? "g" : p >= 60 ? "a" : "r");
 const fmt = (v, d = 0) => Number(v).toFixed(d).replace(".", ",");
 // Toque (celular) ou passar o mouse (computador) na barra mostra a porcentagem — útil quando a célula só tem números.
 function barra(p, cls, tip) {
-  const t = esc(tip || `${fmt(p)}%`);
-  return `<span class="bar ${cls || cor(p)}" tabindex="0" data-tip="${t}"><i style="width:${Math.max(0, Math.min(100, Math.round(p)))}%"></i></span>`;
+  // Só tem dica quando a célula mostra apenas números (tip informado); onde a % já aparece, a barra fica sem dica.
+  const a = tip ? ` tabindex="0" data-tip="${esc(tip)}"` : "";
+  return `<span class="bar ${cls || cor(p)}"${a}><i style="width:${Math.max(0, Math.min(100, Math.round(p)))}%"></i></span>`;
 }
 let dicaTimer = null;
 function mostrarDica(barEl, fixa) {
