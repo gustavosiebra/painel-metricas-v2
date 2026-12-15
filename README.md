@@ -1,35 +1,37 @@
 # Painel de Métricas dos Estudos — V2
 
-Aplicação web pessoal para acompanhar estudos de concurso público: registro de sessões de estudo, indicadores de desempenho por disciplina e caderno, diagnóstico estatístico (índice Wilson), risco/prioridade e dashboard de decisão.
+Aplicação web pessoal para acompanhar o estudo para concursos públicos: registra sessões e resultados de questões, calcula indicadores por disciplina, caderno e concurso (incluindo o intervalo de Wilson) e mostra prioridades e o Mapa de Estudo de cada edital.
+
+Site: https://gustavosiebra.github.io/painel-metricas-v2/
 
 ## Stack
 
-- Banco de dados: PostgreSQL via Supabase
-- Autenticação: Supabase Auth
-- Frontend: HTML + CSS + JavaScript puro (sem framework)
-- Gráficos: Chart.js
+- Banco e autenticação: Supabase (PostgreSQL 17, Auth, RLS)
+- Frontend: HTML + CSS + JavaScript puro (módulos ES, sem framework e sem build)
+- Gráficos: Chart.js (local, `frontend/vendor/`)
+- Hospedagem: GitHub Pages, publicada por GitHub Actions
 
-## Documentação de referência
+## Documentação
 
-A documentação completa do produto (modelo de dados, regras de negócio, catálogo de métricas, arquitetura, roadmap) está no `Documento_Unico_Referencia_V2` mantido na pasta de documentação do projeto — este repositório contém apenas código e migrações.
+Tudo está em [`docs/`](docs/README.md): arquitetura, modelo de dados, regras e parâmetros, segurança, operação e recriação, auditoria e roadmap.
 
 ## Estrutura
 
 ```
-database/       Migrações SQL, políticas RLS, views, funções, seeds do catálogo
-frontend/       HTML, CSS, JS (services, components, pages)
-tests/          Testes manuais e automatizados
-scripts/        Scripts utilitários
-changelog/      Histórico de versões
+database/migrations/   SQL aplicado no Supabase (ver docs/05 e D1 da auditoria)
+frontend/              HTML, CSS, JS (pages, services, components, utils, vendor)
+docs/                  documentação
+scripts/               cache-busting do deploy e utilitário do Pages
+changelog/             histórico de mudanças (mais recente no topo)
+tests/                 vazio (ver docs/06, C1)
 ```
 
-## Modelo de dados — visão rápida
+## Regras que não se negociam
 
-Duas naturezas de tabela:
+1. Nunca escrever `?v=` à mão no código (o deploy injeta).
+2. Mudança de banco = arquivo de migration versionado, aplicado a partir dele.
+3. Toda view nova com `security_invoker = true`; toda tabela nova com RLS (ver `docs/04-seguranca.md`).
+4. Não gravar no banco sem pedido do usuário.
+5. Nunca commitar `service_role`, senhas ou `.env`.
 
-- **Catálogo** (`exam_boards`, `exams`, `disciplines`, `question_sets`, `questions`, `risk_rules`): dado de referência compartilhado. `user_id` nulo = registro global (mantido pelo superusuário via `profiles.is_admin`); `user_id` preenchido = registro pessoal.
-- **Pessoal** (`exam_disciplines`, `study_sessions`, `session_results`, `question_attempts`, `user_parameters`): dado privado, sempre isolado por `user_id` via RLS.
-
-## Status
-
-Fase 1 em andamento — schema, constraints, índices e RLS.
+Detalhes e comando de commit: `docs/regras-de-trabalho.md` e `docs/05-operacao-e-recriacao.md`.

@@ -1,5 +1,7 @@
 # Changelog
 
+- 2026-12-16: Documentacao completa em docs/ (arquitetura, modelo de dados, regras e parametros, seguranca, operacao e recriacao, roadmap) e relatorio de auditoria (docs/06): achados de seguranca (10 views sem security_invoker expostas a anon), migrations ausentes no repositorio, paginacao e regras divergentes; README reescrito. Nenhuma alteracao de codigo ou banco.
+
 - 2026-12-16: Mapa, Cobertura do edital: removida a coluna 'Dominado' (confusa); ficam 'Já pratiquei' e 'Prática boa' com rotulos 'no assunto'; explicacao em Fontes e observacoes sem Wilson (mapaPage.js).
 
 - 2026-12-16: Mapa: nomes curtos e diretos (Cobertura do edital, Acertos e horas, Acertos por disciplina, Prioridade, Edital especificas/gerais, Cai na banca fora do edital); colunas e cards encurtados (migration 20261216100000); textos longos (fontes, metodos, Wilson) movidos para o bloco recolhivel 'Fontes e observacoes'; barra mostra a porcentagem ao tocar ou passar o mouse (mapaPage.js).
