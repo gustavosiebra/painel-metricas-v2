@@ -255,11 +255,11 @@ function montar({ exam, config: cfg, diagPorNome, porDisc, porTopico }) {
     return `${barra(p, "b", `${fmt(p)}% dos itens`)} <b>${x[n]} de ${x.N}</b> <span class="sm">itens</span>`;
   };
   const linhaCob = (rot, tag, x) =>
-    `<tr><td>${tag ? `<span class="tag ${tag}">${rot}</span>` : `<b>${rot}</b>`}<td>${celCob(x, "t")}<td>${celCob(x, "a")}<td>${celCob(x, "c")}</tr>`;
+    `<tr><td>${tag ? `<span class="tag ${tag}">${rot}</span>` : `<b>${rot}</b>`}<td>${celCob(x, "t")}<td>${celCob(x, "a")}</tr>`;
   const pesoTec = (k, n) => (cob[k].W ? fmt((100 * cob[k][n]) / cob[k].W) : "—");
   const sCob = `<h2>Cobertura do edital</h2>
-    <div class="sub">Itens do edital com questões feitas (barra azul). Toque na barra para ver a porcentagem.</div>
-    <div class="tw"><table><thead><tr><th>Bloco<th>Já pratiquei<br><span class="sm" style="color:#fff">1+ questão</span><th>Prática boa<br><span class="sm" style="color:#fff">30+ questões</span><th>Dominado<br><span class="sm" style="color:#fff">30+ questões e acerto de 70%+</span></thead>
+    <div class="sub">Quantos assuntos do edital você já treinou com questões (soma de todos os cadernos do assunto). Toque na barra para ver a porcentagem.</div>
+    <div class="tw"><table><thead><tr><th>Bloco<th>Já pratiquei<br><span class="sm" style="color:#fff">1 ou mais questões no assunto</span><th>Prática boa<br><span class="sm" style="color:#fff">30 ou mais questões no assunto</span></thead>
       ${linhaCob("ESPECÍFICAS", "e", cob.e)}${linhaCob("GERAIS", "g", cob.g)}${linhaCob("Total", "", tot)}</table></div>
     <div class="sub">Do que mais cai na banca, já pratiquei: específicas <b>${pesoTec("e", "Wt")}%</b> · gerais <b>${pesoTec("g", "Wt")}%</b>. ${tot.semVinc} de ${tot.N} itens sem caderno vinculado contam como não praticados.</div>`;
 
@@ -405,7 +405,7 @@ function montar({ exam, config: cfg, diagPorNome, porDisc, porTopico }) {
   const det = [
     ["Fontes", cfg.sub],
     ["Cores e símbolos", "Verde: 75% ou mais de acerto. Amarelo: 60% a 74%. Vermelho: abaixo de 60%. ⚠: menos de 30 questões (o percentual ainda é instável). Cinza: sem dado."],
-    ["Cobertura do edital", "Conta os itens do edital que têm questões feitas nos cadernos vinculados a cada item. Item sem caderno vinculado conta como não praticado, mesmo que você tenha estudado a teoria. Sessões sem caderno (simulados, prova oficial) não entram. \"Dominado\" = 30 ou mais questões e acerto de 70% ou mais já descontando a sorte de poucas questões (limite inferior de 90% de confiança, método de Wilson). \"Do que mais cai\" usa a contagem de questões do TEC como peso."],
+    ["Cobertura do edital", "Conta os itens do edital que têm questões feitas nos cadernos vinculados a cada item. Item sem caderno vinculado conta como não praticado, mesmo que você tenha estudado a teoria. Sessões sem caderno (simulados, prova oficial) não entram. \"Prática boa\" é só volume (30 ou mais questões no assunto); não mede acerto, que está em Acertos por disciplina e nas tabelas do edital. \"Do que mais cai\" usa a contagem de questões do TEC como peso."],
     ["Acertos e horas", "\"Neste concurso\" conta só sessões marcadas com este concurso. \"Nas matérias do edital\" soma o que você estudou nas disciplinas do edital em qualquer concurso. \"Só a banca\" considera apenas sessões marcadas somente com ela; sessões multibanca não entram."],
     ["Acertos por disciplina", cfg.ded.nota],
     ["Prioridade", cfg.prio.nota],

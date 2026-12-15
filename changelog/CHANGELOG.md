@@ -1,5 +1,7 @@
 # Changelog
 
+- 2026-12-16: Mapa, Cobertura do edital: removida a coluna 'Dominado' (confusa); ficam 'Já pratiquei' e 'Prática boa' com rotulos 'no assunto'; explicacao em Fontes e observacoes sem Wilson (mapaPage.js).
+
 - 2026-12-16: Mapa: nomes curtos e diretos (Cobertura do edital, Acertos e horas, Acertos por disciplina, Prioridade, Edital especificas/gerais, Cai na banca fora do edital); colunas e cards encurtados (migration 20261216100000); textos longos (fontes, metodos, Wilson) movidos para o bloco recolhivel 'Fontes e observacoes'; barra mostra a porcentagem ao tocar ou passar o mouse (mapaPage.js).
 
 - 2026-12-16: Mapa, blocos de cobertura/situacao: cobertura passa a ser por itens em todas as linhas (Total incluso; antes linhas ponderadas pelo TEC e Total por itens), com 'x de N itens'; peso pelo TEC vira uma frase abaixo; titulos e colunas reescritos para nao parecer percentual de acerto (mapaPage.js).
