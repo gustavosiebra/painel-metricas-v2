@@ -220,18 +220,20 @@ function montar({ exam, config: cfg, diagPorNome, porDisc, porTopico }) {
   }
   const tot = {};
   for (const f of ["N", "t", "a", "c", "semVinc", "semPeso"]) tot[f] = cob.e[f] + cob.g[f];
-  const celCob = (x, w, n, W) => {
+  // Uma única base em todas as linhas: ITENS do edital (16/12/2026: antes as linhas eram ponderadas pelo
+  // TEC e o Total por itens, o que misturava escalas). O peso pelo TEC vai numa frase abaixo da tabela.
+  const celCob = (x, n) => {
     const p = x.N ? (100 * x[n]) / x.N : 0;
-    const pw = W && x.W ? (100 * x[w]) / x.W : null;
-    const principal = pw != null ? pw : p;
-    return `${barra(principal, "b")} <b>${fmt(principal)}%</b><div class="sm">${x[n]} de ${x.N} itens${pw != null ? ` · ${fmt(p)}% dos itens` : ""}</div>`;
+    return `${barra(p, "b")} <b>${x[n]} de ${x.N}</b> <span class="sm">itens</span>`;
   };
-  const linhaCob = (rot, tag, x, ponderado) =>
-    `<tr><td>${tag ? `<span class="tag ${tag}">${rot}</span>` : `<b>${rot}</b>`}<td>${celCob(x, "Wt", "t", ponderado)}<td>${celCob(x, "Wa", "a", ponderado)}<td>${celCob(x, "Wc", "c", ponderado)}</tr>`;
-  const sCob = `<h2>Onde estou: cobertura do edital</h2>
-    <div class="tw"><table><thead><tr><th>Bloco<th>Estudado<br><span class="sm" style="color:#fff">≥ 1 questão</span><th>Com amostra<br><span class="sm" style="color:#fff">≥ 30 questões</span><th>Consolidado<br><span class="sm" style="color:#fff">≥ 30 q e Wilson ≥ 70%</span></thead>
-      ${linhaCob("ESPECÍFICAS", "e", cob.e, true)}${linhaCob("GERAIS", "g", cob.g, true)}${linhaCob("Total", "", { ...tot, W: 0 }, false)}</table></div>
-    <div class="sub">Percentual em destaque = peso pela incidência no TEC (o que mais cai pesa mais); embaixo, quantos itens do edital. Total é por itens: as bases do TEC de gerais e específicas não se comparam. Estudo = questões dos cadernos vinculados ao item. <b>${tot.semVinc} de ${tot.N} itens sem caderno vinculado</b> contam como não vistos, mesmo que você tenha estudado; ${tot.semPeso} itens sem contagem no TEC não pesam na ponderação.</div>`;
+  const linhaCob = (rot, tag, x) =>
+    `<tr><td>${tag ? `<span class="tag ${tag}">${rot}</span>` : `<b>${rot}</b>`}<td>${celCob(x, "t")}<td>${celCob(x, "a")}<td>${celCob(x, "c")}</tr>`;
+  const pesoTec = (k, n) => (cob[k].W ? fmt((100 * cob[k][n]) / cob[k].W) : "—");
+  const sCob = `<h2>Onde estou: quanto do edital já pratiquei</h2>
+    <div class="sub"><b>Conta itens do edital que já têm questões feitas. Não é percentual de acerto</b> (barras azuis = cobertura; verde, amarela e vermelha = acerto).</div>
+    <div class="tw"><table><thead><tr><th>Bloco<th>Já pratiquei<br><span class="sm" style="color:#fff">itens com 1 ou mais questões</span><th>Prática suficiente<br><span class="sm" style="color:#fff">itens com 30 ou mais questões</span><th>Domínio comprovado<br><span class="sm" style="color:#fff">30 ou mais questões e acerto confiável (Wilson) de 70% ou mais</span></thead>
+      ${linhaCob("ESPECÍFICAS", "e", cob.e)}${linhaCob("GERAIS", "g", cob.g)}${linhaCob("Total", "", tot)}</table></div>
+    <div class="sub">Pelo peso no TEC (o que mais cai pesa mais), os itens que já pratiquei representam <b>${pesoTec("e", "Wt")}% da incidência nas específicas</b> e <b>${pesoTec("g", "Wt")}% nas gerais</b>. <b>${tot.semVinc} de ${tot.N} itens estão sem caderno vinculado</b> e contam como não praticados, mesmo que você tenha estudado a teoria; ${tot.semPeso} itens não têm contagem no TEC e não entram nessa conta de peso.</div>`;
 
   const tagDe = (k) => cfg.ded.rows.filter((r) => r.tag === k && r.disc);
   const somaDisc = (rows, f) => [...new Set(rows.map((r) => r.disc))].reduce((a, n) => a + (porDisc.get(n)?.[f] || 0), 0);
@@ -249,8 +251,8 @@ function montar({ exam, config: cfg, diagPorNome, porDisc, porTopico }) {
     const hu = total ? horasUteis(cfg.ded.rows.filter((r) => r.disc)) : horasUteis(rows);
     return `<tr><td>${tag ? `<span class="tag ${tag}">${rot}</span>` : `<b>${rot}</b>`}<td>${nivel(lv.ac, lv.q)}<td>${qc ? nivel(ac, qc) : `<span class="nd">0 questões</span>`}<td class="n">${fmt(hc, 1)} h<td class="n">${fmt(hu, 1)} h</tr>`;
   };
-  const sSit = `<h2>Como estou e quanto estudei</h2>
-    <div class="tw"><table><thead><tr><th>Bloco<th>Nível no painel<br><span class="sm" style="color:#fff">todas as bancas</span><th>Feito para este concurso<br><span class="sm" style="color:#fff">questões em sessões deste concurso</span><th class="n">Horas neste concurso<th class="n">Horas úteis ao edital<br><span class="sm" style="color:#fff">todo o histórico</span></thead>
+  const sSit = `<h2>Como estou: meu acerto e meu esforço</h2>
+    <div class="tw"><table><thead><tr><th>Bloco<th>Meu acerto<br><span class="sm" style="color:#fff">questões do painel, todas as bancas</span><th>Questões feitas para este concurso<br><span class="sm" style="color:#fff">acerto nas sessões marcadas com ele</span><th class="n">Horas neste concurso<th class="n">Horas úteis ao edital<br><span class="sm" style="color:#fff">todo o histórico</span></thead>
       ${linhaSit("ESPECÍFICAS", "e", tagDe("e"))}${linhaSit("GERAIS", "g", tagDe("g"))}${linhaSit("Total", "", null, true)}</table></div>
     <div class="sub">"Feito para este concurso" e "Horas neste concurso" contam só sessões marcadas com este concurso; "Horas úteis ao edital" soma o que você estudou nas disciplinas do edital em qualquer concurso. O total de horas deste concurso inclui ${fmt(Math.max(0, hcSemDisc), 1)} h sem disciplina (flashcards, correção, diagnósticos). Sessões sem caderno (simulados, prova oficial) não entram na cobertura por item.</div>`;
 
