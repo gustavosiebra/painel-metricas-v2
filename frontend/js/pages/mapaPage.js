@@ -31,7 +31,12 @@ const CSS = `
 .mapa td{padding:5px 8px;border-bottom:1px solid #e6ebf0;vertical-align:middle}
 .mapa tr.disc td{background:#e8eef5;border-top:2px solid #1f4e79}
 .mapa .n{text-align:right}.mapa .sm{font-size:11px;color:#5b6b7b}.mapa .it{width:90px}
-.mapa .bar{display:inline-block;width:90px;height:10px;background:#e3e8ee;border-radius:5px;vertical-align:middle;overflow:hidden}
+.mapa .bar{display:inline-block;width:90px;height:10px;background:#e3e8ee;border-radius:5px;vertical-align:middle;overflow:hidden;cursor:pointer;outline:none}
+.mapa-dica{position:fixed;z-index:9999;transform:translateX(-50%);background:#1c2733;color:#fff;font-size:12px;font-weight:600;padding:4px 9px;border-radius:6px;pointer-events:none;box-shadow:0 2px 6px #0004;white-space:nowrap}
+.mapa details.det{margin-top:22px;background:#fff;border-radius:6px;box-shadow:0 1px 3px #0001;padding:6px 12px}
+.mapa details.det summary{cursor:pointer;font-weight:600;color:#1f4e79;padding:4px 0}
+.mapa details.det h4{margin:12px 0 2px;font-size:13px;color:#1f4e79}
+.mapa details.det p{margin:0 0 4px;font-size:12.5px;color:#3a4856}
 .mapa .bar i{display:block;height:100%}
 .mapa .bar.g i{background:#2e8b57}.mapa .bar.a i{background:#e0a100}.mapa .bar.r i{background:#c0392b}.mapa .bar.b i{background:#2f6fb0}
 .mapa .nd{color:#8a96a3;font-style:italic;font-size:12px}
@@ -76,6 +81,9 @@ export async function renderMapaPage(container) {
   `;
   wireNavbar(container);
   const content = container.querySelector("#mapa-content");
+  // Dica da barra: toque/clique abre, qualquer outro toque fecha.
+  content.addEventListener("click", (e) => mostrarDica(e.target.closest?.(".bar") || null));
+  content.addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && e.target.classList?.contains("bar")) { e.preventDefault(); mostrarDica(e.target); } });
 
   let concursos;
   try {
@@ -124,8 +132,24 @@ export async function renderMapaPage(container) {
 // ---------- helpers de formato (iguais aos do HTML) ----------
 const cor = (p) => (p >= 75 ? "g" : p >= 60 ? "a" : "r");
 const fmt = (v, d = 0) => Number(v).toFixed(d).replace(".", ",");
-function barra(p, cls) {
-  return `<span class="bar ${cls || cor(p)}"><i style="width:${Math.max(0, Math.min(100, Math.round(p)))}%"></i></span>`;
+// Toque (celular) ou passar o mouse (computador) na barra mostra a porcentagem — útil quando a célula só tem números.
+function barra(p, cls, tip) {
+  const t = esc(tip || `${fmt(p)}%`);
+  return `<span class="bar ${cls || cor(p)}" tabindex="0" title="${t}" data-tip="${t}"><i style="width:${Math.max(0, Math.min(100, Math.round(p)))}%"></i></span>`;
+}
+let dicaTimer = null;
+function mostrarDica(barEl) {
+  document.querySelectorAll(".mapa-dica").forEach((n) => n.remove());
+  clearTimeout(dicaTimer);
+  if (!barEl) return;
+  const r = barEl.getBoundingClientRect();
+  const d = document.createElement("div");
+  d.className = "mapa-dica";
+  d.textContent = barEl.dataset.tip || "";
+  d.style.left = `${Math.max(8, r.left + r.width / 2)}px`;
+  d.style.top = `${Math.max(8, r.top - 32)}px`;
+  document.body.appendChild(d);
+  dicaTimer = setTimeout(() => d.remove(), 2500);
 }
 function nivel(ac, tot) {
   if (!tot) return `<span class="nd">sem dado</span>`;
@@ -224,16 +248,16 @@ function montar({ exam, config: cfg, diagPorNome, porDisc, porTopico }) {
   // TEC e o Total por itens, o que misturava escalas). O peso pelo TEC vai numa frase abaixo da tabela.
   const celCob = (x, n) => {
     const p = x.N ? (100 * x[n]) / x.N : 0;
-    return `${barra(p, "b")} <b>${x[n]} de ${x.N}</b> <span class="sm">itens</span>`;
+    return `${barra(p, "b", `${fmt(p)}% dos itens`)} <b>${x[n]} de ${x.N}</b> <span class="sm">itens</span>`;
   };
   const linhaCob = (rot, tag, x) =>
     `<tr><td>${tag ? `<span class="tag ${tag}">${rot}</span>` : `<b>${rot}</b>`}<td>${celCob(x, "t")}<td>${celCob(x, "a")}<td>${celCob(x, "c")}</tr>`;
   const pesoTec = (k, n) => (cob[k].W ? fmt((100 * cob[k][n]) / cob[k].W) : "—");
-  const sCob = `<h2>Onde estou: quanto do edital já pratiquei</h2>
-    <div class="sub"><b>Conta itens do edital que já têm questões feitas. Não é percentual de acerto</b> (barras azuis = cobertura; verde, amarela e vermelha = acerto).</div>
-    <div class="tw"><table><thead><tr><th>Bloco<th>Já pratiquei<br><span class="sm" style="color:#fff">itens com 1 ou mais questões</span><th>Prática suficiente<br><span class="sm" style="color:#fff">itens com 30 ou mais questões</span><th>Domínio comprovado<br><span class="sm" style="color:#fff">30 ou mais questões e acerto confiável (Wilson) de 70% ou mais</span></thead>
+  const sCob = `<h2>Cobertura do edital</h2>
+    <div class="sub">Itens do edital com questões feitas (barra azul). Toque na barra para ver a porcentagem.</div>
+    <div class="tw"><table><thead><tr><th>Bloco<th>Já pratiquei<br><span class="sm" style="color:#fff">1+ questão</span><th>Prática boa<br><span class="sm" style="color:#fff">30+ questões</span><th>Dominado<br><span class="sm" style="color:#fff">30+ questões e acerto de 70%+</span></thead>
       ${linhaCob("ESPECÍFICAS", "e", cob.e)}${linhaCob("GERAIS", "g", cob.g)}${linhaCob("Total", "", tot)}</table></div>
-    <div class="sub">Pelo peso no TEC (o que mais cai pesa mais), os itens que já pratiquei representam <b>${pesoTec("e", "Wt")}% da incidência nas específicas</b> e <b>${pesoTec("g", "Wt")}% nas gerais</b>. <b>${tot.semVinc} de ${tot.N} itens estão sem caderno vinculado</b> e contam como não praticados, mesmo que você tenha estudado a teoria; ${tot.semPeso} itens não têm contagem no TEC e não entram nessa conta de peso.</div>`;
+    <div class="sub">Do que mais cai na banca, já pratiquei: específicas <b>${pesoTec("e", "Wt")}%</b> · gerais <b>${pesoTec("g", "Wt")}%</b>. ${tot.semVinc} de ${tot.N} itens sem caderno vinculado contam como não praticados.</div>`;
 
   const tagDe = (k) => cfg.ded.rows.filter((r) => r.tag === k && r.disc);
   const somaDisc = (rows, f) => [...new Set(rows.map((r) => r.disc))].reduce((a, n) => a + (porDisc.get(n)?.[f] || 0), 0);
@@ -251,10 +275,10 @@ function montar({ exam, config: cfg, diagPorNome, porDisc, porTopico }) {
     const hu = total ? horasUteis(cfg.ded.rows.filter((r) => r.disc)) : horasUteis(rows);
     return `<tr><td>${tag ? `<span class="tag ${tag}">${rot}</span>` : `<b>${rot}</b>`}<td>${nivel(lv.ac, lv.q)}<td>${qc ? nivel(ac, qc) : `<span class="nd">0 questões</span>`}<td class="n">${fmt(hc, 1)} h<td class="n">${fmt(hu, 1)} h</tr>`;
   };
-  const sSit = `<h2>Como estou: meu acerto e meu esforço</h2>
-    <div class="tw"><table><thead><tr><th>Bloco<th>Meu acerto<br><span class="sm" style="color:#fff">questões do painel, todas as bancas</span><th>Questões feitas para este concurso<br><span class="sm" style="color:#fff">acerto nas sessões marcadas com ele</span><th class="n">Horas neste concurso<th class="n">Horas úteis ao edital<br><span class="sm" style="color:#fff">todo o histórico</span></thead>
+  const sSit = `<h2>Acertos e horas</h2>
+    <div class="tw"><table><thead><tr><th>Bloco<th>Acertos<br><span class="sm" style="color:#fff">todas as bancas</span><th>Acertos<br><span class="sm" style="color:#fff">só neste concurso</span><th class="n">Horas<br><span class="sm" style="color:#fff">neste concurso</span><th class="n">Horas<br><span class="sm" style="color:#fff">nas matérias do edital</span></thead>
       ${linhaSit("ESPECÍFICAS", "e", tagDe("e"))}${linhaSit("GERAIS", "g", tagDe("g"))}${linhaSit("Total", "", null, true)}</table></div>
-    <div class="sub">"Feito para este concurso" e "Horas neste concurso" contam só sessões marcadas com este concurso; "Horas úteis ao edital" soma o que você estudou nas disciplinas do edital em qualquer concurso. O total de horas deste concurso inclui ${fmt(Math.max(0, hcSemDisc), 1)} h sem disciplina (flashcards, correção, diagnósticos). Sessões sem caderno (simulados, prova oficial) não entram na cobertura por item.</div>`;
+    <div class="sub">Horas "neste concurso" incluem ${fmt(Math.max(0, hcSemDisc), 1)} h sem disciplina (flashcards, correção). Horas "nas matérias" = todo o histórico, de qualquer concurso.</div>`;
 
   // ---- 1. dedicação e nível ----
   const banca = (r) => {
@@ -282,9 +306,8 @@ function montar({ exam, config: cfg, diagPorNome, porDisc, porTopico }) {
       return `<tr><td><span class="tag ${r.tag}">${esc(r.bloco)}</span><td>${nome}<td class="n">${h ? fmt(h, 1) + " h" : `<span class="nd">—</span>`}<td>${banca(r)}<td>${nivel(dg.ac, dg.q)}</tr>`;
     })
     .join("");
-  const s1 = `<h2>1. Minha dedicação e meu nível</h2>
-    <div class="tw"><table><thead><tr><th>Bloco<th>Disciplina (painel; edital embaixo)<th class="n">Horas na disciplina<th>${esc(cfg.ded.bancaCol)}<th>Nível no painel (todas as bancas)</thead>${ded}</table></div>
-    <div class="sub">${esc(cfg.ded.nota)}</div>`;
+  const s1 = `<h2>Acertos por disciplina</h2>
+    <div class="tw"><table><thead><tr><th>Bloco<th>Disciplina<th class="n">Horas<th>${esc(cfg.ded.bancaCol)}<th>Acertos<br><span class="sm" style="color:#fff">todas as bancas</span></thead>${ded}</table></div>`;
 
   // ---- prioridade ----
   const P = cfg.prio;
@@ -304,9 +327,9 @@ function montar({ exam, config: cfg, diagPorNome, porDisc, porTopico }) {
         : `<span class="nd">sem dado${l.pot ? ` (até ${fmt(l.pot, P.dec)} pt em jogo)` : ""}</span>`
     }<td class="n">${l.e != null ? fmt(l.e, 2) : "—"}<td class="n">${l.gp != null ? `<b>${fmt(l.gp, P.dec)}</b>` : "—"}</tr>`)
     .join("");
-  const sPrio = `<h2>Prioridade agora — por ganho em pontos</h2>
-    <div class="tw"><table><thead><tr><th>${esc(P.col1)}<th class="n">Q na prova (est.)<th>Acerto usado<th class="n">Erros esperados<th class="n">${esc(P.unit)}</thead>${prio}</table></div>
-    <div class="sub">${esc(P.nota)}</div>`;
+  const sPrio = `<h2>Prioridade — por ganho em pontos</h2>
+    <div class="sub">Onde cada hora rende mais. Valores estimados (cálculo em Fontes e observações).</div>
+    <div class="tw"><table><thead><tr><th>${esc(P.col1)}<th class="n">Questões<br><span class="sm" style="color:#fff">na prova</span><th>Meu acerto<th class="n">Erros<br><span class="sm" style="color:#fff">previstos</span><th class="n">${esc(P.unit)}</thead>${prio}</table></div>`;
 
   // ---- 2 e 3. edital verticalizado ----
   const secoes = cfg.secoes
@@ -335,31 +358,30 @@ function montar({ exam, config: cfg, diagPorNome, porDisc, porTopico }) {
         }
       }
       return `<h2>${esc(s.title)}</h2>
-        <div class="tw"><table><thead><tr><th>Item<th>Assunto do edital<th>${esc(s.col3)}<th>Meu nível</thead>${h}</table></div>
-        ${s.nota ? `<div class="sub">${esc(s.nota)}</div>` : ""}`;
+        <div class="tw"><table><thead><tr><th>Item<th>Assunto<th>${esc(s.col3)}<th>Meu acerto</thead>${h}</table></div>`;
     })
     .join("");
 
   // ---- 4. mais cobrado ----
   const topTab = (t) => {
     const mx = Math.max(1, ...t.rows.map((r) => r[1]));
-    return `<div><b>${esc(t.t)}</b><div class="tw"><table style="min-width:300px"><thead><tr><th>Assunto<th>Questões no TEC (% de ${t.den})</thead>${t.rows
+    return `<div><b>${esc(t.t)}</b><div class="tw"><table style="min-width:300px"><thead><tr><th>Assunto<th>Quanto cai (% de ${t.den})</thead>${t.rows
       .map(([a, n]) => `<tr><td>${esc(a)}<td>${barra((100 * n) / mx, "b")} <b>${n}</b> <span class="sm">${fmt((100 * n) / t.den, 1)}%</span></tr>`)
       .join("")}</table></div></div>`;
   };
-  const s4 = `<h2>4. O que a banca mais cobra</h2><div class="two">${topTab(cfg.top.esq)}${topTab(cfg.top.dir)}</div>${cfg.top.nota ? `<div class="sub">${esc(cfg.top.nota)}</div>` : ""}`;
+  const s4 = `<h2>O que a banca mais cobra</h2><div class="two">${topTab(cfg.top.esq)}${topTab(cfg.top.dir)}</div>`;
 
   // ---- 5. fora do edital ----
   const lista = (rows) =>
-    `<div class="tw"><table style="min-width:300px"><thead><tr><th>Assunto<th class="n">Questões no TEC</thead>${rows.map((r) => `<tr><td>${esc(r.a)}<td class="n"><b>${r.n}</b></tr>`).join("")}</table></div>`;
+    `<div class="tw"><table style="min-width:300px"><thead><tr><th>Assunto<th class="n">Questões</thead>${rows.map((r) => `<tr><td>${esc(r.a)}<td class="n"><b>${r.n}</b></tr>`).join("")}</table></div>`;
   let s5;
   if (cfg.fora.cols) {
     const [c1, c2, c3] = cfg.fora.cols;
-    s5 = `<h2>5. A banca cobra e o edital não cita literalmente</h2><div class="two"><div><b>${esc(c1.t)}</b>${lista(c1.rows)}</div><div><b>${esc(c2.t)}</b>${lista(c2.rows)}<b>${esc(c3.t)}</b>${lista(c3.rows)}</div></div>`;
+    s5 = `<h2>Cai na banca, fora do edital</h2><div class="two"><div><b>${esc(c1.t)}</b>${lista(c1.rows)}</div><div><b>${esc(c2.t)}</b>${lista(c2.rows)}<b>${esc(c3.t)}</b>${lista(c3.rows)}</div></div>`;
   } else {
-    s5 = `<h2>5. A banca cobra e o edital não cita literalmente</h2>${lista(cfg.fora.single)}`;
+    s5 = `<h2>Cai na banca, fora do edital</h2>${lista(cfg.fora.single)}`;
   }
-  s5 += `<div class="box">${esc(cfg.fora.box)}</div>`;
+  s5 += `<div class="sub">Decisão sua: estudar ou ignorar.</div>`;
 
   // ---- 6. horas fora do edital (vivo) ----
   const fora = [...porDisc.entries()]
@@ -367,15 +389,31 @@ function montar({ exam, config: cfg, diagPorNome, porDisc, porTopico }) {
     .sort((a, b) => b[1].horasTotal - a[1].horasTotal);
   const hf = fora.reduce((a, [, v]) => a + v.horasTotal, 0);
   const hd = [...discsEdital].reduce((a, n) => a + hDisc(n), 0);
-  const s6 = `<h2>6. Horas estudadas fora deste edital</h2>
+  const s6 = `<h2>Horas fora deste edital</h2>
     <div class="tw" style="max-width:640px"><table style="min-width:420px"><thead><tr><th>Disciplina no painel<th class="n">Horas<th>Acerto</thead>${fora
       .map(([n, v]) => { const a = agg([n]); return `<tr><td>${esc(n)}<td class="n">${fmt(v.horasTotal, 1)} h<td>${nivel(a.ac, a.q)}</tr>`; })
       .join("")}</table></div>
-    <div class="box">${fmt(hd, 1)} h em disciplinas deste edital contra ${fmt(hf, 1)} h nas da lista acima: ${hd + hf ? fmt((100 * hd) / (hd + hf)) : 0}% do tempo registrado cai neste edital. ${esc(cfg.horas.box)}</div>`;
+    <div class="sub">${fmt(hd, 1)} h neste edital contra ${fmt(hf, 1)} h fora: ${hd + hf ? fmt((100 * hd) / (hd + hf)) : 0}% do tempo registrado cai neste edital.</div>`;
 
   const pend = `<h2>Pendências</h2><ol>${cfg.pend.map((p) => `<li>${p}</li>`).join("")}</ol>`;
 
-  return `<h1>${esc(cfg.title)}</h1><div class="sub">${esc(cfg.sub)}</div><div class="cards">${cards}</div>${sCob}${sSit}${s1}${sPrio}${secoes}${s4}${s5}${s6}${pend}`;
+  // Textos longos (fontes, métodos, limites) ficam recolhidos aqui para a tela principal ficar limpa.
+  const det = [
+    ["Fontes", cfg.sub],
+    ["Cores e símbolos", "Verde: 75% ou mais de acerto. Amarelo: 60% a 74%. Vermelho: abaixo de 60%. ⚠: menos de 30 questões (o percentual ainda é instável). Cinza: sem dado."],
+    ["Cobertura do edital", "Conta os itens do edital que têm questões feitas nos cadernos vinculados a cada item. Item sem caderno vinculado conta como não praticado, mesmo que você tenha estudado a teoria. Sessões sem caderno (simulados, prova oficial) não entram. \"Dominado\" = 30 ou mais questões e acerto de 70% ou mais já descontando a sorte de poucas questões (limite inferior de 90% de confiança, método de Wilson). \"Do que mais cai\" usa a contagem de questões do TEC como peso."],
+    ["Acertos e horas", "\"Neste concurso\" conta só sessões marcadas com este concurso. \"Nas matérias do edital\" soma o que você estudou nas disciplinas do edital em qualquer concurso. \"Só a banca\" considera apenas sessões marcadas somente com ela; sessões multibanca não entram."],
+    ["Acertos por disciplina", cfg.ded.nota],
+    ["Prioridade", cfg.prio.nota],
+    ...cfg.secoes.filter((s) => s.nota).map((s) => [s.title, s.nota]),
+    ["O que a banca mais cobra", cfg.top.nota],
+    ["Fora do edital", cfg.fora.box],
+    ["Horas fora do edital", cfg.horas.box],
+  ].filter(([, t]) => t);
+  const detalhes = `<details class="det"><summary>Fontes e observações</summary>${det.map(([t, x]) => `<h4>${esc(t)}</h4><p>${esc(x)}</p>`).join("")}</details>`;
+
+  const prova = exam.examDate ? `Prova ${exam.examDate.split("-").reverse().join("/")} · ` : "";
+  return `<h1>${esc(cfg.title)}</h1><div class="sub">${prova}barras azuis = cobertura · verde, amarela e vermelha = acerto · cinza = sem dado</div><div class="cards">${cards}</div>${sCob}${sSit}${s1}${sPrio}${secoes}${s4}${s5}${s6}${pend}${detalhes}`;
 }
 
 

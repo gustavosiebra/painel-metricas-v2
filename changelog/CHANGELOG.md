@@ -1,5 +1,7 @@
 # Changelog
 
+- 2026-12-16: Mapa: nomes curtos e diretos (Cobertura do edital, Acertos e horas, Acertos por disciplina, Prioridade, Edital especificas/gerais, Cai na banca fora do edital); colunas e cards encurtados (migration 20261216100000); textos longos (fontes, metodos, Wilson) movidos para o bloco recolhivel 'Fontes e observacoes'; barra mostra a porcentagem ao tocar ou passar o mouse (mapaPage.js).
+
 - 2026-12-16: Mapa, blocos de cobertura/situacao: cobertura passa a ser por itens em todas as linhas (Total incluso; antes linhas ponderadas pelo TEC e Total por itens), com 'x de N itens'; peso pelo TEC vira uma frase abaixo; titulos e colunas reescritos para nao parecer percentual de acerto (mapaPage.js).
 
 - 2026-12-15: Mapa: novo bloco "Onde estou: cobertura do edital" (estudado, com amostra, consolidado, por gerais/especificas/total, ponderado pela incidencia no TEC) e "Como estou e quanto estudei" (nivel, questoes e horas neste concurso, horas uteis ao edital). Cards "Meu nivel" e "Horas de estudo" removidos dos 3 Mapas (migration 20261215100000; concursoService.js e mapaPage.js).
