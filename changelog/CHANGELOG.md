@@ -1,5 +1,7 @@
 # Changelog
 
+- 2026-12-16: Auditoria D5/C2: removidas 2.400 sessoes sinteticas da conta de teste (migration remove_dados_sinteticos_conta_teste); removidos weightPage.js e adminDictionaryPage.js (codigo morto).
+
 - 2026-12-16: Conferidos pelo efeito no banco os 6 arquivos de migration sem registro: todos aplicados (ver database/migrations/DIVERGENCIAS.md).
 
 - 2026-12-16: Fase 5 (auditoria D4): tabela analysis_notes (RLS por usuario) com COPIA dos 14 laudos de user_parameters (conferidos: 14 de 14 identicos). Nada removido de user_parameters; remocao aguarda decisao.
