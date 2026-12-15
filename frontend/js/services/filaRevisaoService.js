@@ -13,6 +13,7 @@
 // produto que devem mudar com o uso, e mexer nelas não pode exigir migração.
 
 import { supabase } from "../supabaseClient.js";
+import { fetchAll } from "../utils/fetchAll.js";
 
 // Pesos do score. Somados; o maior vai pro topo da fila. Escala arbitrária mas
 // calibrada pra que "lacuna grande em tema que cai muito" supere "esqueci algo
@@ -36,11 +37,14 @@ const norm = (t) => (t || "").trim().toLowerCase().normalize("NFD").replace(DIAC
 
 export async function getFilaRevisao() {
   const [cadernosRes, errosRes] = await Promise.all([
-    supabase
-      .from("v_fila_revisao_caderno")
-      .select(
-        "question_set_id, caderno_nome, discipline_id, disciplina_nome, questoes_total, wilson_pct, classificacao_wilson, classificacao_recorrencia, classificacao_prioridade, peso_disciplina, ultimo_estudo, dias_sem_estudar, reencontro_pct, reencontro_faixa"
-      ),
+    fetchAll(() =>
+      supabase
+        .from("v_fila_revisao_caderno")
+        .select(
+          "question_set_id, caderno_nome, discipline_id, disciplina_nome, questoes_total, wilson_pct, classificacao_wilson, classificacao_recorrencia, classificacao_prioridade, peso_disciplina, ultimo_estudo, dias_sem_estudar, reencontro_pct, reencontro_faixa"
+        )
+        .order("question_set_id")
+    ),
     supabase
       .from("error_records")
       .select("id, question_set_id, discipline_id, subtema, tipo, status, created_at")
@@ -188,11 +192,14 @@ function sugerirAcao({ classificacao, reencontro, errosAbertos, questoes }) {
 // quais estão mais baratas de fechar. Escolha informada em vez de trava — a
 // decisão continua sendo dele, mas deixa de ser cega.
 export async function getFrentesAbertas({ metaQuestoes = 30 } = {}) {
-  const { data, error } = await supabase
-    .from("study_sessions")
-    .select("question_set_id, occurred_at, question_sets(name, status, discipline_id, disciplines(name)), session_results(questions_total)")
-    .eq("status", "ativo")
-    .not("question_set_id", "is", null);
+  const { data, error } = await fetchAll(() =>
+    supabase
+      .from("study_sessions")
+      .select("question_set_id, occurred_at, question_sets(name, status, discipline_id, disciplines(name)), session_results(questions_total)")
+      .eq("status", "ativo")
+      .not("question_set_id", "is", null)
+      .order("id")
+  );
   if (error) throw error;
 
   const porCaderno = new Map();

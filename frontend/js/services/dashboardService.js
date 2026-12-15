@@ -4,6 +4,7 @@
 
 import { getFilaRevisao } from "./filaRevisaoService.js";
 import { supabase } from "../supabaseClient.js";
+import { fetchAll } from "../utils/fetchAll.js";
 
 const TYPES_WITH_MEASURABLE_RESULT = ["questao", "simulado", "prova_oficial", "discursiva", "caderno_erros"];
 
@@ -67,10 +68,13 @@ function getSegundaDaSemana(date) {
 // decidir nada.
 export async function getKpis(janelaDias = 28) {
   const [sessionsResult, diagGeralResult] = await Promise.all([
-    supabase
-      .from("study_sessions")
-      .select("duration_minutes, discipline_id, occurred_at, session_results(questions_total)")
-      .eq("status", "ativo"),
+    fetchAll(() =>
+      supabase
+        .from("study_sessions")
+        .select("duration_minutes, discipline_id, occurred_at, session_results(questions_total)")
+        .eq("status", "ativo")
+        .order("id")
+    ),
     supabase.from("v_diagnostico_geral").select("*").maybeSingle(),
   ]);
 
@@ -416,9 +420,13 @@ export async function getJanelaTendenciaDisciplina() {
 // dias, qual o acerto típico?" — responde "minhas revisões estão aumentando
 // minha retenção" olhando se o acerto sobe conforme o intervalo diminui.
 export async function getRetencaoGeral() {
-  const { data, error } = await supabase
-    .from("v_retencao_caderno")
-    .select("faixa, faixa_ordem, questoes_total, acertos_total");
+  const { data, error } = await fetchAll(() =>
+    supabase
+      .from("v_retencao_caderno")
+      .select("faixa, faixa_ordem, questoes_total, acertos_total")
+      .order("question_set_id")
+      .order("faixa_ordem")
+  );
   if (error) throw error;
 
   const porFaixa = new Map();
@@ -444,7 +452,13 @@ export async function getRetencaoGeral() {
 // ilegível) — disciplina é o meio-termo entre "geral demais" e "granular demais".
 export async function getRetencaoPorDisciplina() {
   const [retencaoResult, disciplinesResult] = await Promise.all([
-    supabase.from("v_retencao_caderno").select("discipline_id, faixa, faixa_ordem, questoes_total, acertos_total"),
+    fetchAll(() =>
+      supabase
+        .from("v_retencao_caderno")
+        .select("discipline_id, faixa, faixa_ordem, questoes_total, acertos_total")
+        .order("question_set_id")
+        .order("faixa_ordem")
+    ),
     supabase.from("disciplines").select("id, name"),
   ]);
   if (retencaoResult.error) throw retencaoResult.error;
@@ -496,11 +510,14 @@ export async function getRetencaoPorDisciplina() {
 // mensurável, só soma hora bruta).
 export async function getHorasPorDisciplina() {
   const [sessionsResult, disciplinesResult] = await Promise.all([
-    supabase
-      .from("study_sessions")
-      .select("duration_minutes, discipline_id")
-      .eq("status", "ativo")
-      .not("discipline_id", "is", null),
+    fetchAll(() =>
+      supabase
+        .from("study_sessions")
+        .select("duration_minutes, discipline_id")
+        .eq("status", "ativo")
+        .not("discipline_id", "is", null)
+        .order("id")
+    ),
     supabase.from("disciplines").select("id, name"),
   ]);
   if (sessionsResult.error) throw sessionsResult.error;
@@ -538,7 +555,9 @@ export async function getHorasPorDisciplina() {
 // hora bruta). study_type já vem pronto em study_sessions, sem precisar de
 // join com outra tabela.
 export async function getHorasPorTipoEstudo() {
-  const { data, error } = await supabase.from("study_sessions").select("duration_minutes, study_type").eq("status", "ativo");
+  const { data, error } = await fetchAll(() =>
+    supabase.from("study_sessions").select("duration_minutes, study_type").eq("status", "ativo").order("id")
+  );
   if (error) throw error;
 
   const porTipo = new Map();
@@ -584,7 +603,9 @@ export async function getUltimaDataAtividade() {
 // getTendenciaSemanal (ver comentário lá). Sem o parâmetro, mantém o
 // comportamento antigo (ancora na própria última sessão).
 export async function getHorasSemanais(nSemanas = 12, ultimaDataOverride = null) {
-  const { data, error } = await supabase.from("study_sessions").select("occurred_at, duration_minutes").eq("status", "ativo");
+  const { data, error } = await fetchAll(() =>
+    supabase.from("study_sessions").select("occurred_at, duration_minutes").eq("status", "ativo").order("id")
+  );
   if (error) throw error;
 
   const sessoes = data || [];
@@ -648,8 +669,8 @@ const CLASSIFICACOES = ["consolidado", "atencao", "critico", "preliminar"];
 // clique de fato vai conseguir mostrar — daí o filtro por ativo aqui.
 export async function getContadoresSituacao() {
   const [diagResult, cadernosAtivosResult] = await Promise.all([
-    supabase.from("v_diagnostico_caderno").select("question_set_id, classificacao"),
-    supabase.from("question_sets").select("id").eq("status", "ativo"),
+    fetchAll(() => supabase.from("v_diagnostico_caderno").select("question_set_id, classificacao").order("question_set_id")),
+    fetchAll(() => supabase.from("question_sets").select("id").eq("status", "ativo").order("id")),
   ]);
   if (diagResult.error) throw diagResult.error;
   if (cadernosAtivosResult.error) throw cadernosAtivosResult.error;

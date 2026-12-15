@@ -11,6 +11,7 @@
 // similaridade de nome, transformando digitação em confirmação.
 
 import { supabase } from "../supabaseClient.js";
+import { fetchAll } from "../utils/fetchAll.js";
 
 const DIACRITICOS = new RegExp("[\\u0300-\\u036f]", "g");
 // Palavras que aparecem em quase todo nome de caderno/tópico e não ajudam a
@@ -49,7 +50,7 @@ export async function listTopics(examId) {
 // interface. Abrir no concurso que já tem conteúdo elimina a classe inteira
 // de erro "escrevi no edital errado".
 export async function countTopicsByExam() {
-  const { data, error } = await supabase.from("exam_topics").select("exam_id");
+  const { data, error } = await fetchAll(() => supabase.from("exam_topics").select("id, exam_id").order("id"));
   if (error) throw error;
   const m = new Map();
   for (const r of data || []) m.set(r.exam_id, (m.get(r.exam_id) || 0) + 1);
@@ -58,20 +59,24 @@ export async function countTopicsByExam() {
 
 export async function listVinculos(examId) {
   // Traz os vínculos dos tópicos deste edital (join implícito via topic).
-  const { data, error } = await supabase
-    .from("exam_topic_question_sets")
-    .select("id, topic_id, question_set_id, exam_topics!inner(exam_id)")
-    .eq("exam_topics.exam_id", examId);
+  const { data, error } = await fetchAll(() =>
+    supabase
+      .from("exam_topic_question_sets")
+      .select("id, topic_id, question_set_id, exam_topics!inner(exam_id)")
+      .eq("exam_topics.exam_id", examId)
+      .order("id")
+  );
   if (error) throw error;
   return (data || []).map((v) => ({ id: v.id, topicId: v.topic_id, questionSetId: v.question_set_id }));
 }
 
 export async function listCobertura(examId) {
-  const { data, error } = await supabase
+  const { data, error } = await fetchAll(() => supabase
     .from("v_edital_cobertura")
     .select("topic_id, discipline_id, disciplina_nome, position, topico_nome, expected_questions, cadernos_vinculados, questoes, acertos, wilson_pct, ultimo_estudo, situacao")
     .eq("exam_id", examId)
-    .order("position");
+    .order("position")
+    .order("topic_id"));
   if (error) throw error;
   return (data || []).map((r) => ({
     topicId: r.topic_id,

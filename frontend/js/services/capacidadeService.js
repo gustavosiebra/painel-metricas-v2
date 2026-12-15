@@ -23,6 +23,7 @@
 // N semanas no meu ritmo real?".
 
 import { supabase } from "../supabaseClient.js";
+import { fetchAll } from "../utils/fetchAll.js";
 import { getParam } from "./parameterService.js";
 
 // Massa crítica: o MESMO limiar que o painel usa pra sair de "preliminar" no
@@ -81,10 +82,9 @@ export async function getMetaQuestoes(userId) {
 // Exclui a semana corrente SEMPRE: ela está pela metade por definição, e
 // entrar na conta faria o ritmo despencar toda segunda-feira de manhã.
 export async function getRitmo({ nSemanas = 4 } = {}) {
-  const { data, error } = await supabase
-    .from("study_sessions")
-    .select("occurred_at, duration_minutes")
-    .eq("status", "ativo");
+  const { data, error } = await fetchAll(() =>
+    supabase.from("study_sessions").select("occurred_at, duration_minutes").eq("status", "ativo").order("id")
+  );
   if (error) throw error;
 
   const sessoes = data || [];
@@ -124,11 +124,14 @@ export async function getRitmo({ nSemanas = 4 } = {}) {
 const TIPOS_COM_QUESTAO = ["questao", "simulado", "prova_oficial", "discursiva", "caderno_erros"];
 
 export async function getProdutividade() {
-  const { data, error } = await supabase
-    .from("study_sessions")
-    .select("duration_minutes, study_type, session_results(questions_total)")
-    .eq("status", "ativo")
-    .in("study_type", TIPOS_COM_QUESTAO);
+  const { data, error } = await fetchAll(() =>
+    supabase
+      .from("study_sessions")
+      .select("duration_minutes, study_type, session_results(questions_total)")
+      .eq("status", "ativo")
+      .in("study_type", TIPOS_COM_QUESTAO)
+      .order("id")
+  );
   if (error) throw error;
 
   let horas = 0;

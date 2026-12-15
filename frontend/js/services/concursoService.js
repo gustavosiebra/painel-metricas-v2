@@ -7,6 +7,7 @@
 // os concursos que a cobram.
 
 import { supabase } from "../supabaseClient.js";
+import { fetchAll } from "../utils/fetchAll.js";
 
 const CHAVE = "painel.concursoAtivo";
 export const SEM_DISC = "__sem_disciplina__";
@@ -32,7 +33,7 @@ export function setConcursoAtivo(id) {
 export async function listConcursosAtivos() {
   const [exams, topics] = await Promise.all([
     supabase.from("exams").select("id, name, exam_date, board_id, status, exam_boards(name)").eq("status", "ativo").order("exam_date", { ascending: true, nullsFirst: false }),
-    supabase.from("exam_topics").select("exam_id"),
+    fetchAll(() => supabase.from("exam_topics").select("id, exam_id").order("id")),
   ]);
   if (exams.error) throw exams.error;
   const comEdital = new Set((topics.data || []).map((t) => t.exam_id));
@@ -57,12 +58,15 @@ export async function getMapaConcurso(examId) {
     supabase.from("exams").select("id, name, exam_date, board_id, exam_boards(name)").eq("id", examId).single(),
     supabase.from("exam_topics").select("id, position, name, grupo, tec_count, notes, discipline_id, disciplines(name)").eq("exam_id", examId).order("position"),
     supabase.from("v_diagnostico_disciplina").select("disciplina_nome, questoes_total, acertos_total, wilson_pct, classificacao"),
-    supabase
-      .from("study_sessions")
-      .select("id, discipline_id, board_id, exam_id, question_set_id, duration_minutes, study_type, disciplines(name), session_results(questions_total, correct_total), study_session_boards(board_id)")
-      .eq("status", "ativo"),
+    fetchAll(() =>
+      supabase
+        .from("study_sessions")
+        .select("id, discipline_id, board_id, exam_id, question_set_id, duration_minutes, study_type, disciplines(name), session_results(questions_total, correct_total), study_session_boards(board_id)")
+        .eq("status", "ativo")
+        .order("id")
+    ),
     supabase.from("exam_map_config").select("config").eq("exam_id", examId).maybeSingle(),
-    supabase.from("exam_topic_question_sets").select("topic_id, question_set_id"),
+    fetchAll(() => supabase.from("exam_topic_question_sets").select("topic_id, question_set_id").order("id")),
   ]);
   for (const r of [exam, topics, diag, sessoes, cfg, links]) if (r.error) throw r.error;
 

@@ -9,7 +9,7 @@ Origem de cada item: **A** = auditoria de 16/12/2026 (ver `06-…`), **U** = ped
 | 1 | ~~Aplicar `security_invoker` nas 10 views e revogar `anon`~~ **feito em 16/12/2026** | A (S1, S2) | P | — |
 | 2 | Migrations: 37 exportadas em 16/12/2026; falta decidir sobre 17 arquivos divergentes e adotar "arquivo primeiro" | A (D1) | M | Sem isso não há recriação confiável |
 | 3 | ~~supabase-js local em `frontend/vendor/`~~ **feito em 16/12/2026** (aguarda push e teste) | A (S4) | P | — |
-| 4 | Paginar leituras de sessões (Mapa, Dashboard) | A (D2) | M | Números silenciosamente errados a partir de ~fev/2027 |
+| 4 | ~~Paginar leituras de sessões (Mapa, Dashboard)~~ **feito em 16/12/2026** no código (`utils/fetchAll.js`); aguarda push e teste | A (D2) | M | — |
 | 5 | Teste anônimo automatizado no CI | A (S1) | P | Impede a reincidência |
 
 ## Próximo (qualidade e confiança nos números)
