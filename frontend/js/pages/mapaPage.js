@@ -13,6 +13,7 @@ import { exportarHtml } from "../utils/exportarHtml.js";
 import { renderNavbar, wireNavbar } from "../components/navbar.js";
 import { getMapaConcurso, listConcursosAtivos, getConcursoAtivo, setConcursoAtivo, SEM_DISC } from "../services/concursoService.js";
 import { navigate } from "../router.js";
+import { escapeHtml as esc } from "../utils/html.js";
 
 const CSS = `
 .mapa{color:#1c2733;font-size:14px}
@@ -166,11 +167,6 @@ function inc(n, mx, tot) {
   if (n === 0) return `<span class="zero">0 no TEC</span>`;
   return `${barra((100 * n) / mx, "b")} <b>${n}</b> <span class="sm">${fmt((100 * n) / tot, 1)}%</span>`;
 }
-const esc = (str) => {
-  const div = document.createElement("div");
-  div.textContent = str == null ? "" : String(str);
-  return div.innerHTML;
-};
 
 function montar({ exam, config: cfg, diagPorNome, porDisc, porTopico }) {
   const agg = (nomes) => {

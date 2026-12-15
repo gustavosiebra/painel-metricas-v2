@@ -22,8 +22,8 @@ Premissas: a chave `sb_publishable_…` e a URL do projeto são **públicas** (e
 4. **Autenticação** — Supabase Auth, e-mail + senha; confirmação por e-mail (conforme texto da tela; configuração não verificada); proteção contra senha vazada desligada (S6).
 5. **Proteção de `is_admin`** — real: trigger `protect_is_admin` impede autopromoção.
 6. **Funções** — de cálculo com `search_path` vazio; `SECURITY DEFINER` com `search_path = public`, exceto `rls_auto_enable` (`pg_catalog`). `anon` sem `EXECUTE`; `admin_list_users` e `is_admin` seguem executáveis por `authenticated` (necessário; o corpo de `admin_list_users` filtra por `is_admin()`).
-7. **Navegador** — escape de HTML nos dados do banco; sem CSP (S7).
-8. **Cadeia de suprimentos** — Chart.js e html2canvas locais; supabase-js via CDN sem versão fixa e sem SRI (S4); ações do GitHub por tag.
+7. **Navegador** — escape de HTML único em `utils/html.js` (escapa aspas, seguro em atributos); sem CSP ainda (S7).
+8. **Cadeia de suprimentos** — Chart.js, html2canvas e supabase-js locais em `frontend/vendor/` com versão fixa (supabase-js desde 16/12/2026); ações do GitHub por tag.
 
 ## Regras obrigatórias para mudanças
 

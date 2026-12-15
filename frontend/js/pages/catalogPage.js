@@ -38,6 +38,7 @@ import {
   deleteExam,
   deleteQuestionSet,
 } from "../services/catalogService.js";
+import { escapeHtml } from "../utils/html.js";
 
 export async function renderCatalogPage(container) {
   container.innerHTML = `
@@ -484,8 +485,3 @@ function normalizeForCompare(text) {
     .replace(DIACRITICOS_REGEX, "");
 }
 
-function escapeHtml(str) {
-  const div = document.createElement("div");
-  div.textContent = str;
-  return div.innerHTML;
-}

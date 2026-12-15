@@ -3,6 +3,7 @@
 import { navigate } from "../router.js";
 import { signOut, updateDisplayName } from "../services/authService.js";
 import { getState, setState } from "../state.js";
+import { escapeHtml } from "../utils/html.js";
 
 // Navegação agrupada por MOMENTO DE USO (06/08/2026, discutido e aprovado pelo
 // usuário). Antes eram 10 links soltos, todos com o mesmo peso visual — e o
@@ -255,8 +256,3 @@ export function wireNavbar(container) {
   }
 }
 
-function escapeHtml(str) {
-  const div = document.createElement("div");
-  div.textContent = str;
-  return div.innerHTML;
-}

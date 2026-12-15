@@ -35,6 +35,7 @@ import {
 } from "../services/simuladoService.js";
 import { getState } from "../state.js";
 import { formatPct } from "../utils/format.js";
+import { escapeHtml } from "../utils/html.js";
 
 let chartEvolucaoInstance = null;
 
@@ -1126,8 +1127,3 @@ function normalizeForCompare(text) {
     .replace(DIACRITICOS_REGEX, "");
 }
 
-function escapeHtml(str) {
-  const div = document.createElement("div");
-  div.textContent = str;
-  return div.innerHTML;
-}

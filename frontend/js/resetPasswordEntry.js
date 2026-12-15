@@ -17,6 +17,7 @@
 
 import { supabase } from "./supabaseClient.js";
 import { updatePassword } from "./services/authService.js";
+import { escapeHtml } from "./utils/html.js";
 
 const alertBox = document.querySelector("#alert-box");
 const form = document.querySelector("#reset-form");
@@ -64,8 +65,3 @@ form.addEventListener("submit", async (event) => {
   }
 });
 
-function escapeHtml(str) {
-  const div = document.createElement("div");
-  div.textContent = str;
-  return div.innerHTML;
-}

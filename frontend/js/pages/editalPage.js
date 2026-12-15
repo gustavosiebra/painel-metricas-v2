@@ -48,6 +48,7 @@ import {
 import { getState } from "../state.js";
 import { getParam } from "../services/parameterService.js";
 import { formatPct } from "../utils/format.js";
+import { escapeHtml } from "../utils/html.js";
 
 const SITUACAO = {
   sem_caderno: { label: "Sem caderno vinculado", cor: "var(--color-text-muted)" },
@@ -1140,8 +1141,3 @@ export async function renderEditalPage(container) {
 
 }
 
-function escapeHtml(str) {
-  const div = document.createElement("div");
-  div.textContent = str;
-  return div.innerHTML;
-}

@@ -8,6 +8,7 @@
 import { renderNavbar, wireNavbar } from "../components/navbar.js";
 import { getState } from "../state.js";
 import { getAllParams, setParam, listRiskRules, upsertRiskRule, deleteRiskRule } from "../services/parameterService.js";
+import { escapeHtml } from "../utils/html.js";
 
 const LEARNING_LEVELS = ["novo", "critico", "aprendendo", "consolidando", "dominado"];
 const WEIGHTS = ["baixo", "alto"];
@@ -265,8 +266,3 @@ export async function renderParametersPage(container) {
   }
 }
 
-function escapeHtml(str) {
-  const div = document.createElement("div");
-  div.textContent = str;
-  return div.innerHTML;
-}

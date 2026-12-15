@@ -29,7 +29,7 @@ Navegador (SPA estática)                     Supabase (projeto acejxzfrrlhhnxlz
 | Banco | PostgreSQL 17 (Supabase) | Extensões: `unaccent` (função `immutable_unaccent`) |
 | Autenticação | Supabase Auth | E-mail + senha, recuperação de senha por e-mail |
 | Frontend | HTML + CSS + JavaScript (ES modules) | Sem framework |
-| Cliente Supabase | `@supabase/supabase-js@2` via `esm.sh` | **Dependência externa sem versão fixa** (S4 da auditoria) |
+| Cliente Supabase | `@supabase/supabase-js` 2.120.0 | Local em `frontend/vendor/` desde 16/12/2026 (antes: `esm.sh`, S4) |
 | Gráficos | Chart.js 4.4.4 | Local em `frontend/vendor/` |
 | Exportar imagem | html2canvas 1.4.1 | Local em `frontend/vendor/` |
 | Hospedagem | GitHub Pages | Publica a pasta `frontend/` |

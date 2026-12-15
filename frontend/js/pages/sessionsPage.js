@@ -13,6 +13,7 @@ import { renderNavbar, wireNavbar } from "../components/navbar.js";
 import { listDisciplines, listExams, listExamBoards, listQuestionSets } from "../services/catalogService.js";
 import { listSessions, setSessionStatus, deleteStudySession } from "../services/studyService.js";
 import { navigate } from "../router.js";
+import { escapeHtml } from "../utils/html.js";
 
 const STUDY_TYPE_LABELS = {
   questao: "Questões",
@@ -337,8 +338,3 @@ function csvEscape(value) {
   return str;
 }
 
-function escapeHtml(str) {
-  const div = document.createElement("div");
-  div.textContent = str;
-  return div.innerHTML;
-}

@@ -18,6 +18,7 @@ import { renderNavbar, wireNavbar } from "../components/navbar.js";
 import { listDisciplines, listExamBoards, listQuestionSets } from "../services/catalogService.js";
 import { listErrorRecords, createErrorRecord, updateErrorRecord, setErrorStatus, deleteErrorRecord } from "../services/errorService.js";
 import { getState } from "../state.js";
+import { escapeHtml } from "../utils/html.js";
 
 // Rótulos e ação corretiva sugerida por tipo (seções 2 e 7 da metodologia).
 // A ação aparece como dica ao escolher o tipo no formulário e no detalhe de
@@ -529,8 +530,3 @@ function normalizeForCompare(text) {
     .replace(DIACRITICOS_REGEX, "");
 }
 
-function escapeHtml(str) {
-  const div = document.createElement("div");
-  div.textContent = str;
-  return div.innerHTML;
-}

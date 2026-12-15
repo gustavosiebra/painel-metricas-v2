@@ -29,6 +29,7 @@ import {
   deleteDiscipline,
   deleteQuestionSet,
 } from "../services/catalogService.js";
+import { escapeHtml } from "../utils/html.js";
 
 export async function renderAdminDictionaryPage(container) {
   const { isAdmin, user } = getState();
@@ -235,8 +236,3 @@ function ownerLabel(userId, userMap, adminId) {
   return userId === adminId ? `${nome} (você)` : nome;
 }
 
-function escapeHtml(str) {
-  const div = document.createElement("div");
-  div.textContent = str;
-  return div.innerHTML;
-}

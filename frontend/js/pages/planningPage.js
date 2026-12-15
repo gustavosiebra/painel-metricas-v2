@@ -13,6 +13,7 @@
 import { renderNavbar, wireNavbar } from "../components/navbar.js";
 import { getState } from "../state.js";
 import { listExams, createExam, updateExamPlanning } from "../services/catalogService.js";
+import { escapeHtml } from "../utils/html.js";
 
 export async function renderPlanningPage(container) {
   container.innerHTML = `
@@ -206,8 +207,3 @@ function fmtDataBr(dataISO) {
   return `${d}/${m}/${y}`;
 }
 
-function escapeHtml(str) {
-  const div = document.createElement("div");
-  div.textContent = str;
-  return div.innerHTML;
-}

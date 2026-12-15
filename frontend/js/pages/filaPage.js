@@ -16,6 +16,7 @@ import { getProdutividade, getRitmo, getMetaQuestoes } from "../services/capacid
 import { navigate } from "../router.js";
 import { getState } from "../state.js";
 import { formatPct } from "../utils/format.js";
+import { escapeHtml } from "../utils/html.js";
 
 const SITUACAO_LABEL = {
   critico: "Crítico",
@@ -259,8 +260,3 @@ function cardItem(it, posicao) {
   `;
 }
 
-function escapeHtml(str) {
-  const div = document.createElement("div");
-  div.textContent = str;
-  return div.innerHTML;
-}

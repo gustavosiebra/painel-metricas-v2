@@ -1,5 +1,7 @@
 # Changelog
 
+- 2026-12-16: Frontend: supabase-js local em vendor/ (versao 2.120.0, sem CDN); escapeHtml unico em utils/html.js (escapa aspas: corrige injecao via atributos HTML) em 20 arquivos; migrations: DIVERGENCIAS.md e copias do registrado em _registrado_no_banco/, 0125 e 0127 substituidas pelo aplicado.
+
 - 2026-12-16: Seguranca (migration seguranca_views_e_grants): 10 views passam a security_invoker (antes qualquer usuario logado via dados de outro), anon sem acesso a tabelas/views/funcoes, TRUNCATE/TRIGGER/REFERENCES removidos de authenticated, politicas RLS com papel authenticated; exportadas 37 migrations que existiam so no banco; docs atualizados.
 
 - 2026-12-16: Documentacao completa em docs/ (arquitetura, modelo de dados, regras e parametros, seguranca, operacao e recriacao, roadmap) e relatorio de auditoria (docs/06): achados de seguranca (10 views sem security_invoker expostas a anon), migrations ausentes no repositorio, paginacao e regras divergentes; README reescrito. Nenhuma alteracao de codigo ou banco.

@@ -4,11 +4,11 @@
 // saiu em 14/12/2026, pedido do usuário: não ajudava a decidir nada.)
 
 import { listEventos, criarEvento, setStatusEvento } from "../services/eventosService.js";
+import { escapeHtml as esc } from "../utils/html.js";
 
 const MESES = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
 const COR = { prova: "#dc3a52", minha: "#7a8699" };
 const corDe = (tipo) => COR[tipo] || "#1296b0";
-const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const br = (s) => `${s.slice(8, 10)}/${s.slice(5, 7)}/${s.slice(0, 4)}`;

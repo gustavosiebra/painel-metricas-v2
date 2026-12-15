@@ -10,6 +10,7 @@ import {
   getComparativoConcurso,
 } from "../services/historyService.js";
 import { formatPct } from "../utils/format.js";
+import { escapeHtml } from "../utils/html.js";
 
 const charts = {};
 
@@ -184,8 +185,3 @@ function renderLineChart(key, canvas, { labels, datasets }) {
   });
 }
 
-function escapeHtml(str) {
-  const div = document.createElement("div");
-  div.textContent = str;
-  return div.innerHTML;
-}

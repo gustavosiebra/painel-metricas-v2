@@ -5,6 +5,7 @@
 // - Gráficos (<canvas>): viram <img> com o desenho atual, na mesma ordem da tela.
 // - Sem scripts: é uma cópia dos números do momento da exportação, não o painel ao vivo.
 
+import { escapeHtml as esc } from "./html.js";
 function coletarCss() {
   let css = "";
   for (const folha of Array.from(document.styleSheets)) {
@@ -17,7 +18,6 @@ function coletarCss() {
   return css;
 }
 
-const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 /**
  * @param {Element} alvo        área a exportar (ex.: .app-content)

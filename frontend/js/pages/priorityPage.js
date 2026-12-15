@@ -18,6 +18,7 @@ import { renderNavbar, wireNavbar } from "../components/navbar.js";
 import { listDisciplines } from "../services/catalogService.js";
 import { listPriority } from "../services/priorityService.js";
 import { formatPct } from "../utils/format.js";
+import { escapeHtml } from "../utils/html.js";
 
 const PRIORIDADE_LABELS = {
   prioridade_maxima: { label: "Prioridade máxima", color: "var(--color-error)" },
@@ -228,8 +229,3 @@ function truncateLabel(text, maxLen = 60) {
   return `${text.slice(0, maxLen - 1)}…`;
 }
 
-function escapeHtml(str) {
-  const div = document.createElement("div");
-  div.textContent = str;
-  return div.innerHTML;
-}

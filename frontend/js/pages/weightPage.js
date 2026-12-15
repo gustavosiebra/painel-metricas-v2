@@ -9,6 +9,7 @@ import { renderNavbar, wireNavbar } from "../components/navbar.js";
 import { listWeightSummary, upsertWeight } from "../services/weightService.js";
 import { getState } from "../state.js";
 import { formatPct } from "../utils/format.js";
+import { escapeHtml } from "../utils/html.js";
 
 export async function renderWeightPage(container) {
   container.innerHTML = `
@@ -191,8 +192,3 @@ export async function renderWeightPage(container) {
   }
 }
 
-function escapeHtml(str) {
-  const div = document.createElement("div");
-  div.textContent = str;
-  return div.innerHTML;
-}

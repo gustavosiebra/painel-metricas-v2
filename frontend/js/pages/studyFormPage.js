@@ -36,6 +36,7 @@ import {
 import { getState } from "../state.js";
 import { navigate } from "../router.js";
 import { getWeight, upsertWeight } from "../services/weightService.js";
+import { escapeHtml } from "../utils/html.js";
 
 // Ordem alfabética pelo rótulo (08/07/2026, pedido do usuário) — mais fácil
 // de achar um tipo específico numa lista de 8 do que decorar uma ordem
@@ -863,11 +864,6 @@ function todayISO() {
   return `${year}-${month}-${day}`;
 }
 
-function escapeHtml(str) {
-  const div = document.createElement("div");
-  div.textContent = str;
-  return div.innerHTML;
-}
 
 function truncateLabel(text, maxLen = 70) {
   if (!text || text.length <= maxLen) return text;

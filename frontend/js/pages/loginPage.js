@@ -1,6 +1,7 @@
 // Tela de Login/Cadastro/Recuperação de senha (Doc. 16, seção 4).
 
 import { signIn, signUp, requestPasswordReset } from "../services/authService.js";
+import { escapeHtml } from "../utils/html.js";
 
 const MODE = { LOGIN: "login", SIGNUP: "signup", RECOVER: "recover" };
 
@@ -110,9 +111,4 @@ export function renderLoginPage(container) {
     }
   }
 
-  function escapeHtml(str) {
-    const div = document.createElement("div");
-    div.textContent = str;
-    return div.innerHTML;
-  }
 }

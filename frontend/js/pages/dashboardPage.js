@@ -26,6 +26,7 @@ import {
   getUltimaDataAtividade,
   pickProximaAcao,
 } from "../services/dashboardService.js";
+import { escapeHtml } from "../utils/html.js";
 
 // "Preliminares" foi trocado por "Poucos dados" (pedido do usuário,
 // 03/07/2026) — o termo técnico não deixava claro que só significa "ainda não
@@ -1126,8 +1127,3 @@ function renderChartRetencao(canvas, linhas) {
   });
 }
 
-function escapeHtml(str) {
-  const div = document.createElement("div");
-  div.textContent = str;
-  return div.innerHTML;
-}
