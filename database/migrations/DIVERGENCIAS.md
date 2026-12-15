@@ -47,3 +47,18 @@ Para decidir cada um: comparar o efeito esperado com o estado atual das tabelas 
 ## 4. Regra daqui em diante
 
 Aplicar migration só a partir do arquivo e renomear o arquivo para a versão que o banco registrar (ver `README.md`). Dados em lotes grandes: um arquivo por lote, cada um aplicado por inteiro.
+
+## Atualização 16/12/2026: os 6 arquivos sem registro correspondente
+
+Conferidos pelo efeito no banco (não pelo texto). Todos aplicados em 10-12/12/2026, sob outros nomes ou já superados:
+
+| Arquivo | Evidência no banco |
+|---|---|
+| `vinculo_disciplinas_e_inativa_curitiba` | Boa Viagem 4 disciplinas (igual ao arquivo), Curitiba `inativo`; Maranhão tem 8 (o arquivo previa 9; Edificações saiu depois, em `maranhao_sem_edificacoes`) |
+| `vinculo_topicos_cadernos_boa_viagem` | 142 vínculos em 48 tópicos (igual ao arquivo) |
+| `vinculo_topicos_cadernos_maranhao` | 116 vínculos em 45 tópicos (arquivo: 105 em 44; ampliado por `ma_vinculos_cadernos_itens`) |
+| `mapa_maranhao_ignora_horas_edificacoes` | `config.horas.ignorar = ["Edificações"]` presente |
+| `mapa_ma_card_horas_estudo` | Card "Horas de estudo" não existe mais (removido por `mapas_remove_cards_nivel_horas`) |
+| `mapa_ma_pendencias_atualizadas` | `config.pend[0]` começa com "Retificação lida" (aplicada) |
+
+Os arquivos ficam como histórico. Seus números de versão não coincidem com os do banco.

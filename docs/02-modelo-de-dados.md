@@ -51,6 +51,8 @@ historical_question_stats (incidência histórica por banca × caderno)
 ### Configuração
 **`user_parameters`** — `key`, `value jsonb`, `scope` (hoje só `global`). Lida por `get_user_param(user_id, key, default)`. Contém também laudos (D4 da auditoria). Catálogo de chaves em `03-regras-e-parametros.md`.
 
+**`analysis_notes`** (nova em 16/12/2026) — `key`, `scope`, `value jsonb`, `source_updated_at`; RLS por usuário. Recebeu a cópia dos 14 laudos que também seguem em `user_parameters` até haver decisão (D4).
+
 ## Tipos enumerados
 
 | Tipo | Valores |
