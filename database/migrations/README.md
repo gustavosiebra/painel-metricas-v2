@@ -140,3 +140,14 @@ porque as provas oficiais, as medições mais verdadeiras da série, estavam
 fora. Na semana de 03 a 09/08: 69,59% exibido contra 65,87% real.
 
 Corrigido em `0064_funcoes_incluem_prova_oficial.sql`.
+
+
+## Atualização de 16/12/2026
+
+A auditoria (`docs/06-auditoria-2026-12-16.md`, D1) encontrou 228 migrations registradas contra 196 arquivos. Foram exportados do banco os **37 registros sem arquivo** (0083–0093, 0098–0111, `caderno_bloco_*`, `tjce_resultado_final`, `sensei_01_turma_e_projecao`, `concorrencia_oficial_curitiba_5_2026`, `revisao_legislacao_dia2/3/4`, `vinculo_disciplinas_maranhao_boa_viagem_…`, `exam_map_config_boa_viagem`), com nome `<versão registrada>_<nome>.sql`.
+
+Regras daqui em diante:
+
+1. O nome do arquivo usa a **versão registrada no banco** (`supabase_migrations.schema_migrations.version`). O MCP gera esse carimbo na hora de aplicar; renomeie o arquivo para ele depois de aplicar.
+2. Alteração de banco nasce como arquivo e é aplicada a partir dele.
+3. Ainda divergem em conteúdo 17 arquivos do repositório (veja a seção "Atualização" da auditoria): em caso de dúvida, o banco é a fonte de verdade.

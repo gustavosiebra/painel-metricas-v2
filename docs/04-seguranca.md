@@ -6,7 +6,7 @@ Modelo de ameaça, controles existentes e regras para não reintroduzir falhas. 
 
 | Ativo | Quem não deve acessar | Ameaça realista |
 |---|---|---|
-| Dados de estudo pessoais (sessões, erros, cobertura) | Qualquer pessoa sem login; outros usuários | Leitura via API REST com a chave pública (já ocorre em 10 views: S1) |
+| Dados de estudo pessoais (sessões, erros, cobertura) | Qualquer pessoa sem login; outros usuários | Leitura via API REST com a chave pública (ocorria em 10 views; corrigido em 16/12/2026: S1) |
 | Conta do usuário | Terceiros | Senha fraca ou vazada; cadastro aberto |
 | Integridade do banco | Anônimos | Escrita por privilégio excessivo se a RLS falhar (S2) |
 | Disponibilidade do site | — | CDN externo fora do ar (ocorreu em 16/12/2026: S4) |
@@ -17,11 +17,11 @@ Premissas: a chave `sb_publishable_…` e a URL do projeto são **públicas** (e
 ## Camadas de defesa (esperadas x reais)
 
 1. **RLS por `user_id`** em todas as 24 tabelas — real e verificada (teste `anon`: 0 linhas nas tabelas pessoais).
-2. **Views com `security_invoker = true`** — real em 22 de 32 views; **falha em 10** (S1).
-3. **Privilégios mínimos (`GRANT`)** — **não existe**: `anon` e `authenticated` têm tudo (S2). Hoje só a RLS protege.
+2. **Views com `security_invoker = true`** — real nas 32 views desde 16/12/2026 (antes, 10 falhavam: S1).
+3. **Privilégios mínimos (`GRANT`)** — `anon` sem acesso a nada em `public`; `authenticated` sem `TRUNCATE`/`TRIGGER`/`REFERENCES` (corrigido em 16/12/2026). A RLS continua sendo a barreira principal.
 4. **Autenticação** — Supabase Auth, e-mail + senha; confirmação por e-mail (conforme texto da tela; configuração não verificada); proteção contra senha vazada desligada (S6).
 5. **Proteção de `is_admin`** — real: trigger `protect_is_admin` impede autopromoção.
-6. **Funções** — de cálculo com `search_path` vazio; `SECURITY DEFINER` com `search_path = public`, exceto `rls_auto_enable` (`pg_catalog`). `admin_list_users` e `rls_auto_enable` ainda executáveis por `anon` (S5).
+6. **Funções** — de cálculo com `search_path` vazio; `SECURITY DEFINER` com `search_path = public`, exceto `rls_auto_enable` (`pg_catalog`). `anon` sem `EXECUTE`; `admin_list_users` e `is_admin` seguem executáveis por `authenticated` (necessário; o corpo de `admin_list_users` filtra por `is_admin()`).
 7. **Navegador** — escape de HTML nos dados do banco; sem CSP (S7).
 8. **Cadeia de suprimentos** — Chart.js e html2canvas locais; supabase-js via CDN sem versão fixa e sem SRI (S4); ações do GitHub por tag.
 

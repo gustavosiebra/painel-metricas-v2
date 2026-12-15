@@ -6,8 +6,8 @@ Origem de cada item: **A** = auditoria de 16/12/2026 (ver `06-…`), **U** = ped
 
 | # | Item | Origem | Esforço | Por quê |
 |---|---|---|---|---|
-| 1 | Aplicar `security_invoker` nas 10 views e revogar `anon` | A (S1, S2) | P | Dado pessoal hoje legível sem login |
-| 2 | Exportar as ~30 migrations que faltam e adotar "arquivo primeiro" | A (D1) | M | Sem isso não há recriação nem auditoria |
+| 1 | ~~Aplicar `security_invoker` nas 10 views e revogar `anon`~~ **feito em 16/12/2026** | A (S1, S2) | P | — |
+| 2 | Migrations: 37 exportadas em 16/12/2026; falta decidir sobre 17 arquivos divergentes e adotar "arquivo primeiro" | A (D1) | M | Sem isso não há recriação confiável |
 | 3 | supabase-js local em `frontend/vendor/` | A (S4) | P | Causou tela em branco em 16/12 |
 | 4 | Paginar leituras de sessões (Mapa, Dashboard) | A (D2) | M | Números silenciosamente errados a partir de ~fev/2027 |
 | 5 | Teste anônimo automatizado no CI | A (S1) | P | Impede a reincidência |

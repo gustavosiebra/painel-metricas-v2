@@ -1,5 +1,7 @@
 # Changelog
 
+- 2026-12-16: Seguranca (migration seguranca_views_e_grants): 10 views passam a security_invoker (antes qualquer usuario logado via dados de outro), anon sem acesso a tabelas/views/funcoes, TRUNCATE/TRIGGER/REFERENCES removidos de authenticated, politicas RLS com papel authenticated; exportadas 37 migrations que existiam so no banco; docs atualizados.
+
 - 2026-12-16: Documentacao completa em docs/ (arquitetura, modelo de dados, regras e parametros, seguranca, operacao e recriacao, roadmap) e relatorio de auditoria (docs/06): achados de seguranca (10 views sem security_invoker expostas a anon), migrations ausentes no repositorio, paginacao e regras divergentes; README reescrito. Nenhuma alteracao de codigo ou banco.
 
 - 2026-12-16: Mapa, Cobertura do edital: removida a coluna 'Dominado' (confusa); ficam 'Já pratiquei' e 'Prática boa' com rotulos 'no assunto'; explicacao em Fontes e observacoes sem Wilson (mapaPage.js).
