@@ -14,6 +14,7 @@ import { renderNavbar, wireNavbar } from "../components/navbar.js";
 import { getMapaConcurso, listConcursosAtivos, getConcursoAtivo, setConcursoAtivo, SEM_DISC } from "../services/concursoService.js";
 import { navigate } from "../router.js";
 import { escapeHtml as esc } from "../utils/html.js";
+import { calcularCobertura, totalCobertura } from "../utils/cobertura.js";
 
 const CSS = `
 .mapa{color:#1c2733;font-size:14px}
@@ -218,32 +219,8 @@ function montar({ exam, config: cfg, diagPorNome, porDisc, porTopico }) {
   // 15/12/2026 (pedido do usuário). Substitui os cards "Meu nível" e "Horas de estudo".
   // Cobertura é por ITEM do edital, usando as questões dos cadernos vinculados ao item (porTopico)
   // ou o nível fixo da config (i.lvl). Peso = incidência no TEC (i.n). Item sem vínculo conta como não visto.
-  const wilson = (ac, q) => {
-    if (!q) return 0;
-    const z = 1.2816, p = ac / q;
-    return (100 * (p + (z * z) / (2 * q) - z * Math.sqrt((p * (1 - p)) / q + (z * z) / (4 * q * q)))) / (1 + (z * z) / q);
-  };
-  const cob = { e: { N: 0, t: 0, a: 0, c: 0, W: 0, Wt: 0, Wa: 0, Wc: 0, semVinc: 0, semPeso: 0 }, g: { N: 0, t: 0, a: 0, c: 0, W: 0, Wt: 0, Wa: 0, Wc: 0, semVinc: 0, semPeso: 0 } };
-  for (const s of cfg.secoes) {
-    const k = s.tipo === "e" ? "e" : "g";
-    for (const g of s.grupos) {
-      for (const i of g.itens) {
-        const temLink = i.pos != null && porTopico.has(i.pos);
-        if (i.pos == null && !i.lvl) continue; // linha que não é item do edital (ex.: "Sem classificação")
-        const d = i.lvl ? { q: i.lvl.q, qa: i.lvl.q, ac: i.lvl.ac } : temLink ? porTopico.get(i.pos) : { q: 0, qa: 0, ac: 0 };
-        const w = i.n || 0;
-        const c = cob[k];
-        c.N++; c.W += w;
-        if (!i.lvl && !temLink) c.semVinc++;
-        if (!w) c.semPeso++;
-        if (d.q > 0) { c.t++; c.Wt += w; }
-        if (d.q >= 30) { c.a++; c.Wa += w; }
-        if (d.qa >= 30 && wilson(d.ac, d.qa) >= 70) { c.c++; c.Wc += w; }
-      }
-    }
-  }
-  const tot = {};
-  for (const f of ["N", "t", "a", "c", "semVinc", "semPeso"]) tot[f] = cob.e[f] + cob.g[f];
+  const cob = calcularCobertura(cfg.secoes, porTopico);
+  const tot = totalCobertura(cob);
   // Uma única base em todas as linhas: ITENS do edital (16/12/2026: antes as linhas eram ponderadas pelo
   // TEC e o Total por itens, o que misturava escalas). O peso pelo TEC vai numa frase abaixo da tabela.
   const celCob = (x, n) => {

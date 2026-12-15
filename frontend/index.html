@@ -3,6 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- CSP (16/12/2026, auditoria S7): scripts só do próprio site (sem CDN, sem inline); conexão só com o
+       Supabase do projeto. style-src libera inline porque as telas usam style="...". Se alguma tela quebrar
+       depois de mexer aqui, abra o console (F12): o erro cita a regra violada. Para desfazer, apague este bloco. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://acejxzfrrlhhnxlzromf.supabase.co wss://acejxzfrrlhhnxlzromf.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'" />
   <title>Painel de Métricas dos Estudos</title>
 
   <!-- Ícones (16/07/2026) — favicon, PWA (manifest.json) e apple-touch-icon.

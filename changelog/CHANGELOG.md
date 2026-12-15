@@ -1,5 +1,7 @@
 # Changelog
 
+- 2026-12-16: CSP (meta) em index.html e reset-password.html; regra de cobertura do Mapa extraida para utils/cobertura.js; 13 testes de unidade (tests/), SQL de regressao (tests/sql/regressao.sql), scripts/verificar-anon.mjs e workflow .github/workflows/verificar.yml (testes + sintaxe + anon, push e toda segunda).
+
 - 2026-12-16: Regras alinhadas (auditoria D3, migration params_padrao_unico_e_fuso): padroes de parametros em param_default() (70/55) para quem nao tem linha propria; media_movel_semanal() por dia de Fortaleza; caderno_erros fora do % de acerto do Mapa (fica no volume/cobertura).
 
 - 2026-12-16: Leitura paginada (utils/fetchAll.js) em Mapa, Edital, Prioridade, Revisar, Dashboard e Capacidade: a tela Prioridade (1.596 linhas) e o contador de situacao (1.596 cadernos) estavam limitados a 1.000 linhas.

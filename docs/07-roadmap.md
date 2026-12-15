@@ -17,10 +17,10 @@ Origem de cada item: **A** = auditoria de 16/12/2026 (ver `06-…`), **U** = ped
 | # | Item | Origem | Esforço |
 |---|---|---|---|
 | 6 | ~~Uma só definição de tipos mensuráveis e de fuso; checar Mapa x Diagnóstico~~ **feito em 16/12/2026** | A (D3) | M |
-| 7 | Testes de unidade: Wilson, cobertura do Mapa, formatadores; SQL de regressão com casos conhecidos | A (C1) | M |
+| 7 | (parcial: falta teste dourado do Mapa) Testes de unidade: Wilson, cobertura do Mapa, formatadores; SQL de regressão com casos conhecidos | A (C1) | M |
 | 8 | Mover laudos de `user_parameters` para tabela/arquivos próprios | A (D4) | M |
 | 9 | Desligar cadastro público ou restringir; ligar senha vazada | A (S3, S6) | P |
-| 10 | CSP via `<meta>` após item 3 | A (S7) | P |
+| 10 | (feito, validar no site) CSP via `<meta>` após item 3 | A (S7) | P |
 | 11 | Investigar as 37 sessões mensuráveis sem resultado | A (integridade) | P |
 | 12 | Encerrar concursos passados (status) e remover o filtro por data do cliente | A | P |
 | 13 | Centralizar `escapeHtml` em `utils/html.js`; remover `weightPage`/`adminDictionaryPage` se não usados | A (C2) | P |

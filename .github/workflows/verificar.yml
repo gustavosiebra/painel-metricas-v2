@@ -1,0 +1,39 @@
+name: Verificar
+
+# Testes e checagens que nao tocam em dados. Roda em push, PR e toda segunda-feira.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "0 12 * * 1"
+  workflow_dispatch:
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Testes unitarios
+        run: node --test tests/*.test.mjs
+
+      - name: Sintaxe de todos os JS do frontend
+        run: |
+          find frontend/js -name '*.js' -print0 | xargs -0 -n1 node --check
+          node --check frontend/js/config.js
+
+      - name: Regras do codigo-fonte
+        run: |
+          if grep -rnE '\?v=' frontend --include='*.html' --include='*.js' --exclude-dir=vendor; then
+            echo "Nao deixe ?v= manual no codigo (o deploy injeta)"; exit 1
+          fi
+          if grep -rn 'esm.sh' frontend --include='*.html' --include='*.js'; then
+            echo "Dependencia externa em esm.sh: use frontend/vendor"; exit 1
+          fi
+
+      - name: Acesso anonimo ao Supabase (nao pode devolver dados)
+        run: node scripts/verificar-anon.mjs
