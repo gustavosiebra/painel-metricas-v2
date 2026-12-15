@@ -47,7 +47,8 @@ const CSS = `
 .mapa .sel{padding-bottom:10px;border-bottom:1px solid #e1e6ec}
 @media(max-width:720px){.mapa .two{grid-template-columns:1fr}.mapa .card .v{font-size:20px}}
 /* Celular (10/12/2026): sem rolagem lateral, como nas demais páginas. Tabelas encolhem
-   à largura da tela (texto quebra), barras somem (ficam só os números) e fontes diminuem. */
+   à largura da tela (texto quebra) e fontes diminuem. 15/12/2026 (pedido do usuário): as barras
+   voltaram no celular, finas e em linha própria acima do número (antes eram escondidas). */
 @media(max-width:600px){
 .mapa{overflow-x:hidden;max-width:100%}
 .mapa .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -56,7 +57,7 @@ const CSS = `
 .mapa .tw table{min-width:0!important;width:100%;table-layout:auto}
 .mapa th,.mapa td{padding:4px 5px;font-size:11.5px;overflow-wrap:anywhere;word-break:break-word}
 .mapa th{font-size:10.5px}
-.mapa .bar{display:none}
+.mapa .bar{display:block;width:100%;max-width:64px;height:7px;margin:0 0 3px}
 .mapa .it{width:auto}
 .mapa h2{font-size:15px}
 .mapa h1{font-size:19px}
@@ -206,11 +207,17 @@ function montar({ exam, config: cfg, diagPorNome, porDisc, porTopico }) {
     .map((r) => {
       const dg = r.disc ? agg([r.disc]) : { ac: 0, q: 0 };
       const h = r.disc ? hDisc(r.disc) : 0;
-      return `<tr><td><span class="tag ${r.tag}">${esc(r.bloco)}</span><td>${esc(r.edital)}<td>${r.disc ? esc(r.disc) : `<span class="nd">(não existe no painel)</span>`}<td class="n">${h ? fmt(h, 1) + " h" : `<span class="nd">—</span>`}<td>${banca(r)}<td>${nivel(dg.ac, dg.q)}</tr>`;
+      // Uma coluna só (15/12/2026): o nome da disciplina no painel é o principal (é de onde vêm os
+      // números); o item do edital aparece embaixo, em cinza, só quando o texto é diferente.
+      const norm = (t) => String(t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
+      const nome = r.disc
+        ? `<b>${esc(r.disc)}</b>${norm(r.disc) !== norm(r.edital) ? `<div class="sm">${esc(r.edital)}</div>` : ""}`
+        : `${esc(r.edital)}<div class="nd">(não existe no painel)</div>`;
+      return `<tr><td><span class="tag ${r.tag}">${esc(r.bloco)}</span><td>${nome}<td class="n">${h ? fmt(h, 1) + " h" : `<span class="nd">—</span>`}<td>${banca(r)}<td>${nivel(dg.ac, dg.q)}</tr>`;
     })
     .join("");
   const s1 = `<h2>1. Minha dedicação e meu nível</h2>
-    <div class="tw"><table><thead><tr><th>Bloco<th>Edital<th>Disciplina no painel (mapeamento a validar)<th class="n">Horas na disciplina<th>${esc(cfg.ded.bancaCol)}<th>Nível no painel (todas as bancas)</thead>${ded}</table></div>
+    <div class="tw"><table><thead><tr><th>Bloco<th>Disciplina (painel; edital embaixo)<th class="n">Horas na disciplina<th>${esc(cfg.ded.bancaCol)}<th>Nível no painel (todas as bancas)</thead>${ded}</table></div>
     <div class="sub">${esc(cfg.ded.nota)}</div>`;
 
   // ---- prioridade ----
