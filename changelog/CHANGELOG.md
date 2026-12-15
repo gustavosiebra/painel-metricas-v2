@@ -1,5 +1,7 @@
 # Changelog
 
+- 2026-12-16: Regras alinhadas (auditoria D3, migration params_padrao_unico_e_fuso): padroes de parametros em param_default() (70/55) para quem nao tem linha propria; media_movel_semanal() por dia de Fortaleza; caderno_erros fora do % de acerto do Mapa (fica no volume/cobertura).
+
 - 2026-12-16: Leitura paginada (utils/fetchAll.js) em Mapa, Edital, Prioridade, Revisar, Dashboard e Capacidade: a tela Prioridade (1.596 linhas) e o contador de situacao (1.596 cadernos) estavam limitados a 1.000 linhas.
 
 - 2026-12-16: Frontend: supabase-js local em vendor/ (versao 2.120.0, sem CDN); escapeHtml unico em utils/html.js (escapa aspas: corrige injecao via atributos HTML) em 20 arquivos; migrations: DIVERGENCIAS.md e copias do registrado em _registrado_no_banco/, 0125 e 0127 substituidas pelo aplicado.

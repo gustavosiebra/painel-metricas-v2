@@ -16,7 +16,7 @@ Origem de cada item: **A** = auditoria de 16/12/2026 (ver `06-…`), **U** = ped
 
 | # | Item | Origem | Esforço |
 |---|---|---|---|
-| 6 | Uma só definição de tipos mensuráveis e de fuso; checar Mapa x Diagnóstico | A (D3) | M |
+| 6 | ~~Uma só definição de tipos mensuráveis e de fuso; checar Mapa x Diagnóstico~~ **feito em 16/12/2026** | A (D3) | M |
 | 7 | Testes de unidade: Wilson, cobertura do Mapa, formatadores; SQL de regressão com casos conhecidos | A (C1) | M |
 | 8 | Mover laudos de `user_parameters` para tabela/arquivos próprios | A (D4) | M |
 | 9 | Desligar cadastro público ou restringir; ligar senha vazada | A (S3, S6) | P |

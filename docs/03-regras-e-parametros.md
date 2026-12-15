@@ -6,7 +6,7 @@ Tudo aqui foi conferido contra o código ou o banco em 16/12/2026. Itens que sã
 
 Uma **sessão de estudo** (`study_sessions`) tem tipo, duração, disciplina, caderno, concurso e banca. Quando é de questões, tem um **resultado agregado** (`session_results`: total e acertos). O painel trabalha com **totais por sessão**, não com cada questão (a tabela `question_attempts` existe, mas o uso principal é agregado).
 
-Entra no cálculo de acerto apenas sessão com `status = 'ativo'` e tipo **mensurável** (`questao, simulado, prova_oficial, discursiva`). Horas contam para todos os tipos. (O Mapa também trata `caderno_erros` como mensurável: divergência D3.)
+Entra no cálculo de acerto apenas sessão com `status = 'ativo'` e tipo **mensurável** (`questao, simulado, prova_oficial, discursiva`). Horas contam para todos os tipos. `caderno_erros` (revisão de questões já erradas) conta no **volume** de questões e na cobertura do Mapa, mas **não** no % de acerto (decisão de 16/12/2026, D3).
 
 ## 2. Intervalo de Wilson (confiabilidade do acerto)
 
@@ -31,7 +31,7 @@ Implementações: SQL `wilson_lower_bound()` (fonte de verdade) e cópia em `map
 | Wilson ≥ atenção | `atencao` |
 | senão | `critico` |
 
-Limiares vigentes do seu usuário: **consolidado 70, atenção 55, n mínimo 20** (ajustados em 10/12/2026: os de 80/60 eram inalcançáveis, ver migration `ajusta_limites_wilson`). O default do SQL para quem não tem linha própria ainda é 80/60 e n = 30 (D3 da auditoria).
+Limiares vigentes do seu usuário: **consolidado 70, atenção 55, n mínimo 20** (ajustados em 10/12/2026: os de 80/60 eram inalcançáveis, ver migration `ajusta_limites_wilson`). Quem não tem linha própria usa os padrões da função SQL `param_default()` (consolidado 70, atenção 55, n mínimo 30, janela 100/300), consultada por `get_user_param()` antes do default passado pelo chamador; manter igual a `PARAM_DEFAULTS` em `parameterService.js` (migration `params_padrao_unico_e_fuso`, 16/12/2026).
 
 ## 4. Cores nas barras do Mapa
 

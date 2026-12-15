@@ -71,7 +71,11 @@ export async function getMapaConcurso(examId) {
   for (const r of [exam, topics, diag, sessoes, cfg, links]) if (r.error) throw r.error;
 
   const boardId = exam.data.board_id;
-  const MEDIVEL = new Set(["questao", "simulado", "prova_oficial", "discursiva", "caderno_erros"]);
+  // Decisão de 16/12/2026 (auditoria D3): ACERTO usa só os tipos das views SQL (v_diagnostico_*).
+  // caderno_erros é revisão de questões já erradas: entra no VOLUME (já pratiquei, questões feitas),
+  // mas não no % de acerto, que ficaria inflado por reencontro.
+  const TIPOS_ACERTO = new Set(["questao", "simulado", "prova_oficial", "discursiva"]);
+  const MEDIVEL = new Set([...TIPOS_ACERTO, "caderno_erros"]);
   const porDisc = new Map();
   const get = (nome) => {
     if (!porDisc.has(nome)) porDisc.set(nome, { horasTotal: 0, horasConcurso: 0, qBancaUnica: 0, acBancaUnica: 0, qMulti: 0, qConcurso: 0, acConcurso: 0 });
@@ -84,7 +88,7 @@ export async function getMapaConcurso(examId) {
     d.horasTotal += h;
     if (s.exam_id === examId) d.horasConcurso += h;
     // Questões feitas em sessões marcadas com ESTE concurso (qualquer banca): "estudo feito para este concurso".
-    if (s.exam_id === examId && MEDIVEL.has(s.study_type)) {
+    if (s.exam_id === examId && TIPOS_ACERTO.has(s.study_type)) {
       const rc = Array.isArray(s.session_results) ? s.session_results[0] : s.session_results;
       if (rc) {
         d.qConcurso += Number(rc.questions_total || 0);
@@ -97,8 +101,10 @@ export async function getMapaConcurso(examId) {
     const bancas = new Set([s.board_id, ...(s.study_session_boards || []).map((b) => b.board_id)].filter(Boolean));
     if (!bancas.has(boardId)) continue;
     if (bancas.size === 1) {
-      d.qBancaUnica += Number(res.questions_total || 0);
-      d.acBancaUnica += Number(res.correct_total || 0);
+      if (TIPOS_ACERTO.has(s.study_type)) {
+        d.qBancaUnica += Number(res.questions_total || 0);
+        d.acBancaUnica += Number(res.correct_total || 0);
+      }
     } else {
       d.qMulti += Number(res.questions_total || 0);
     }
@@ -117,16 +123,20 @@ export async function getMapaConcurso(examId) {
   }
   const porTopico = new Map();
   for (const [pos, sets] of setsPorPos) {
-    let q = 0, ac = 0, nSess = 0;
+    // q = volume (todas as sessões com questões, inclui caderno_erros); qa/ac = base do % de acerto (sem caderno_erros).
+    let q = 0, qa = 0, ac = 0, nSess = 0;
     for (const s of sessoes.data || []) {
       if (!s.question_set_id || !sets.has(s.question_set_id)) continue;
       const res = Array.isArray(s.session_results) ? s.session_results[0] : s.session_results;
       if (!res || !Number(res.questions_total)) continue;
       q += Number(res.questions_total);
-      ac += Number(res.correct_total || 0);
+      if (TIPOS_ACERTO.has(s.study_type)) {
+        qa += Number(res.questions_total);
+        ac += Number(res.correct_total || 0);
+      }
       nSess += 1;
     }
-    porTopico.set(pos, { q, ac, nSess, nCadernos: sets.size });
+    porTopico.set(pos, { q, qa, ac, nSess, nCadernos: sets.size });
   }
   return {
     porTopico,

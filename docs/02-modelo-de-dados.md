@@ -63,7 +63,7 @@ historical_question_stats (incidência histórica por banca × caderno)
 | `contact_type` | primeira_tentativa, revisao |
 | `record_status` | ativo, inativo |
 
-Tipos de estudo **mensuráveis** (entram em % de acerto) nas views SQL: `questao, simulado, prova_oficial, discursiva`. O Mapa (`concursoService`) acrescenta `caderno_erros` — divergência registrada em D3.
+Tipos de estudo **mensuráveis** (entram em % de acerto): `questao, simulado, prova_oficial, discursiva`, nas views SQL e no Mapa. O Mapa conta também `caderno_erros` no volume de questões (cobertura), não no acerto.
 
 ## Views (32)
 
@@ -87,8 +87,9 @@ Definições lidas para esta documentação: `v_diagnostico_disciplina`, `v_esta
 | `wilson_lower_bound(acertos, total, z=1.2816)` | imutável | Limite inferior do intervalo de Wilson (confiança unilateral de ~90%), em % com 3 casas; nulo se total = 0 |
 | `classify_diagnostico(wilson, n, min_n, limiar_consolidado, limiar_atencao)` | imutável | `preliminar` (n < min_n), `consolidado`, `atencao`, `critico` |
 | `classify_gap_bucket(dias, buckets)` | imutável | Faixa de intervalo entre sessões (usa `retencao_buckets`) |
-| `get_user_param(user, chave, default)` | estável | Lê `user_parameters` (escopo `global`) ou devolve o default |
-| `media_movel_semanal(discipline_id?)` | estável | % de acerto por dia e média móvel de 7 dias |
+| `get_user_param(user, chave, default)` | estável | Lê `user_parameters` (escopo `global`); sem linha, usa `param_default(chave)` e só então o default do chamador |
+| `param_default(chave)` | imutável | Padrões de `wilson_thresholds` (70/55), `diagnostico_min_n` e `estabilidade_min_n` (30), `janela_tendencia` (100/300); nulo para as demais |
+| `media_movel_semanal(discipline_id?)` | estável | % de acerto por dia (fuso America/Fortaleza) e média móvel de 7 dias |
 | `eficiencia_caderno(dias?)` | estável | Acertos/hora e questões/hora por caderno (estrita: só tipos mensuráveis; global: todas as horas) |
 | `immutable_unaccent(text)` | imutável | `unaccent` utilizável em índices |
 | `is_admin()` | `SECURITY DEFINER` | `profiles.is_admin` do usuário atual; usada nas políticas |
@@ -98,7 +99,7 @@ Definições lidas para esta documentação: `v_diagnostico_disciplina`, `v_esta
 
 ## Convenções de dados
 
-- Datas/horas: `timestamptz` em `occurred_at`; telas e `v_fila_revisao_caderno` usam `America/Fortaleza`. (Divergência em `media_movel_semanal`: D3.)
+- Datas/horas: `timestamptz` em `occurred_at`; o banco roda em UTC e as agregações por dia usam `America/Fortaleza`.
 - "Arquivar" nunca apaga: `status = 'inativo'`. Consultas devem filtrar `status = 'ativo'` e `user_id`.
 - Dados sintéticos: `metadata.synthetic_test_data = true` (2.400 sessões do usuário `ab9deffc…`).
 - `exam_topics.position` é a chave estável que liga o edital ao JSON do Mapa (`pos`); não renumerar.

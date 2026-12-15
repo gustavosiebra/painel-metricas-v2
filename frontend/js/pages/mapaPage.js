@@ -230,7 +230,7 @@ function montar({ exam, config: cfg, diagPorNome, porDisc, porTopico }) {
       for (const i of g.itens) {
         const temLink = i.pos != null && porTopico.has(i.pos);
         if (i.pos == null && !i.lvl) continue; // linha que não é item do edital (ex.: "Sem classificação")
-        const d = i.lvl ? { q: i.lvl.q, ac: i.lvl.ac } : temLink ? porTopico.get(i.pos) : { q: 0, ac: 0 };
+        const d = i.lvl ? { q: i.lvl.q, qa: i.lvl.q, ac: i.lvl.ac } : temLink ? porTopico.get(i.pos) : { q: 0, qa: 0, ac: 0 };
         const w = i.n || 0;
         const c = cob[k];
         c.N++; c.W += w;
@@ -238,7 +238,7 @@ function montar({ exam, config: cfg, diagPorNome, porDisc, porTopico }) {
         if (!w) c.semPeso++;
         if (d.q > 0) { c.t++; c.Wt += w; }
         if (d.q >= 30) { c.a++; c.Wa += w; }
-        if (d.q >= 30 && wilson(d.ac, d.q) >= 70) { c.c++; c.Wc += w; }
+        if (d.qa >= 30 && wilson(d.ac, d.qa) >= 70) { c.c++; c.Wc += w; }
       }
     }
   }
@@ -352,7 +352,7 @@ function montar({ exam, config: cfg, diagPorNome, porDisc, porTopico }) {
           const lv = i.lvl
             ? `${barra((100 * i.lvl.ac) / i.lvl.q)} <b>${fmt((100 * i.lvl.ac) / i.lvl.q)}%</b> <span class="sm">${i.lvl.ac}/${i.lvl.q} · ${esc(i.lvl.src)} ⚠</span>`
             : t && t.q
-              ? `${nivel(t.ac, t.q)} <span class="sm">· ${t.nSess} sessão(ões)</span>`
+              ? `${nivel(t.ac, t.qa)} <span class="sm">· ${t.nSess} sessão(ões)</span>`
               : `<span class="nd">a registrar</span>`;
           h += `<tr><td class="sm it">${esc(i.it)}<td>${esc(i.a)}<td>${inc(i.n, mx, s.den)}<td class="sm">${lv}</tr>`;
         }
