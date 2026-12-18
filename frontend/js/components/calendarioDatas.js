@@ -44,6 +44,9 @@ export async function montarCalendario(root) {
   // Lateral mostra só o mês exibido (10/12/2026, pedido do usuário); feitos ficam
   // na lista, esmaecidos; eventos que já passaram não aparecem na lista (só como ponto no dia). Clicar num dia filtra dentro do mês.
   function doMes() {
+    // Dia clicado: mostra tudo o que tem ponto naquele dia, inclusive feito e já passado
+    // (18/12/2026: antes o ponto cinza/azul aparecia e a lista dizia "Nenhuma data neste dia").
+    if (diaSel) return eventosDoDia(diaSel).sort((a, b) => a.date.localeCompare(b.date));
     const ini = iso(ref);
     const fim = iso(new Date(ref.getFullYear(), ref.getMonth() + 1, 0));
     const lista = ativos()
