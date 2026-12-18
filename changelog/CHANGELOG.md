@@ -279,3 +279,5 @@ Critérios de aceite verificados com SQL real (transações revertidas, nenhum d
 - 2026-12-12: Contagem/MG (IBGP) reativado: status ativo, 44 topicos do edital 516, 3 eventos e Mapa (migration 20261212130000); mapaPage aceita 'mult' por linha na tabela de prioridade.
 
 - 2026-12-18: Calendario Datas importantes: ao clicar num dia, a lista passa a mostrar todos os eventos daquele dia, inclusive os feitos (ponto cinza) e os ja passados (antes a lista os escondia e dizia "Nenhuma data neste dia"). Boa Viagem: metadados do exame e config do Mapa atualizados com o Aditivo 01 (migration exam_map_config_boa_viagem_aditivos).
+
+- 2026-12-18: Nova disciplina "Auditoria Interna" com 34 cadernos (um por assunto folha da arvore TEC "Auditoria Privada", filtro FCC; 838 questoes nas folhas) - migration disciplina_auditoria_interna. Ainda sem vinculo com topicos do edital (exam_topics).
