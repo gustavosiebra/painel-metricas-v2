@@ -1,0 +1,7 @@
+-- Maranhao (cargo 33): revisao edital x painel (aplicada via apply_migration em 2026-12-25).
+-- Novos itens: 67 Auditoria financeira; 68 Governanca/integridade/accountability/politicas publicas;
+-- 69 Tecnicas de auditoria de engenharia; 70 Responsabilidade tecnica (ART); 71 Planejamento de obras/estudos preliminares/projetos;
+-- 72 Transformacao digital (Info). Hardware movido da posicao 54 (duplicada com Geografia) para 73 e incluido no Mapa.
+-- Renomeados: 10, 17, 36, 48, 51, 52. Vinculos: ART 1.137->70; Fases de Planejamento de Obra->71; Topicos Mesclados 2.11 Licitacoes e Contratos de Obras->18.
+-- exam_map_config atualizado (itens novos com n nulo = sem dado de incidencia; top.dir.den +54 pelo Hardware).
+-- SQL executado: ver historico de migrations do projeto (ma_revisao_edital_itens_faltantes_20261225).
