@@ -286,3 +286,5 @@ Critérios de aceite verificados com SQL real (transações revertidas, nenhum d
 - 2026-12-19: Registrado treino de discursiva NBASP 100 / tipos de auditoria (Sensei S01, TCE/Alfa): sessao de 69 min, nota estimada 6,5 (score_is_estimate), observacao com acertos, erros, como melhorar e padrao recorrente nas 2 discursivas, 5 registros no Caderno de erros (T2 x3, T4, T6) e notas por quesito em metadata. Migration discursiva_nbasp100_tipos_auditoria.
 - 2026-12-19: Duracao da discursiva PERT-CPM atualizada de 0 para 20 min (informada pelo usuario). Migration file discursiva_pert_cpm_duracao.
 - 2026-12-20: Incluídos no painel os cadernos de Informática FCC do Maranhão (4 PDFs do TEC, 676 questões): 13 cadernos na disciplina Informática (12 por assunto + 1 de triagem sem vínculo), 12 ligados a um tópico de Informática do Maranhão cada, e 1 tópico novo (Hardware, armazenamento e equipamentos de rede, posição 54). Migration cadernos_informatica_fcc_maranhao.
+
+- 2026-12-25: Mapa Maranhao: 11 cadernos ja estudados vinculados a itens do edital (migration ma_vinculos_cadernos_extra). Cadernos de outros concursos e sem item adequado nao foram vinculados.
