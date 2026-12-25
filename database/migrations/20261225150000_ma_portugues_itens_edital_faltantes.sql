@@ -1,0 +1,7 @@
+-- Maranhao, Lingua Portuguesa: 7 itens do Anexo V que faltavam no painel (pos 60-66) + vinculo dos cadernos gerais do catalogo.
+-- Aplicada via apply_migration (ma_portugues_itens_edital_faltantes_20261225). Resultado: 52 vinculos novos, 19 itens de LP no Mapa.
+-- Itens novos: 60 Ortografia e acentuacao; 61 Morfossintaxe; 62 Elementos estruturais e formacao de palavras;
+-- 63 Sinonimia e antonimia; 64 Pronomes; 65 Flexao nominal; 66 Contexto historico do texto e intertextualidade (sem caderno).
+-- Tambem ligados a itens existentes: 22 (Tipologia, Elementos da Comunicacao, Linguagem Formal, Ordenacao de Paragrafos),
+-- 23 (Paralelismo, Clareza e Correcao, Vicios de Linguagem), 24 (Oracoes coordenadas, reduzidas, adjetivas, substantivas).
+-- exam_map_config: itens 60-66 acrescentados ao grupo Lingua Portuguesa com n=null (sem dado de TEC).
