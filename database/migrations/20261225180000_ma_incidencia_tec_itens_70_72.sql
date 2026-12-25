@@ -1,0 +1,3 @@
+-- Maranhao: incidencia TEC (arvore 2020-2026) dos itens novos. 70 Responsabilidade tecnica = 3 (Res. CONFEA 1.137/2023); 72 Transformacao digital = 3 (Lei 14.129/2021).
+-- Itens 67, 68, 69, 71 permanecem sem dado (nenhum no da arvore corresponde sem duplicar itens existentes). top.esq.den +3, top.dir.den +3.
+-- Aplicada via apply_migration (ma_incidencia_tec_itens_70_72_20261225).

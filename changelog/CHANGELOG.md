@@ -297,3 +297,4 @@ Critérios de aceite verificados com SQL real (transações revertidas, nenhum d
 
 - 2026-12-25: Maranhao, Portugues: incidencia TEC (2020-2026) preenchida nos itens novos 60-65 (migration ma_portugues_itens_novos_incidencia_tec).
 - 2026-12-25: Maranhao: revisao edital x painel (itens 67-72 novos, Hardware 54->73, renomeacoes, 3 vinculos) - migration 20261225170000.
+- 2026-12-25: Maranhao: incidencia TEC dos itens 70 e 72 (3 cada); 67/68/69/71 sem dado - migration 20261225180000.
