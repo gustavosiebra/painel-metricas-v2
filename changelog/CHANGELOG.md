@@ -290,3 +290,5 @@ Critérios de aceite verificados com SQL real (transações revertidas, nenhum d
 - 2026-12-25: Mapa Maranhao: 11 cadernos ja estudados vinculados a itens do edital (migration ma_vinculos_cadernos_extra). Cadernos de outros concursos e sem item adequado nao foram vinculados.
 
 - 2026-12-25: Maranhao itens 1-9 (auditoria): tec_count recalculado com o caderno TEC de 923 questoes (so edital e norma vigente, 2020-2026; migration ma_tec_count_auditoria_base_923).
+
+- 2026-12-25: Mapa Maranhao (exam_map_config): itens de auditoria pela base TEC de 923 q (309 q 2020-2026, NBC TA/TI dentro do edital); den 280 -> 485; prioridade e caixa "Fora do edital" ajustadas (migration ma_mapa_config_auditoria_base_923).

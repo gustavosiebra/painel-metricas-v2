@@ -1,0 +1,5 @@
+-- Mapa do Maranhao (exam_map_config): itens 1-9 de auditoria pela base TEC de 923 q (so edital e norma vigente, 2020-2026).
+-- NBC TA e NBC TI contam como dentro do edital (decisao do usuario em 25/12/2026). Aplicada via apply_migration.
+-- n dos itens 1-9: 77,65,40,5,2,1,54,12,53; remove "Questoes mescladas" e "Sem classificacao"; den 280 -> 485 (309+118+57+1);
+-- top.esq refeito; prio.rows (q esperadas = 50 x proporcao); fora.single sem "Auditoria independente" e "Auditoria interna".
+-- (SQL completo: ver migration ma_mapa_config_auditoria_base_923_20261225 no banco)
