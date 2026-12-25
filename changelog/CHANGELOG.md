@@ -288,3 +288,5 @@ Critérios de aceite verificados com SQL real (transações revertidas, nenhum d
 - 2026-12-20: Incluídos no painel os cadernos de Informática FCC do Maranhão (4 PDFs do TEC, 676 questões): 13 cadernos na disciplina Informática (12 por assunto + 1 de triagem sem vínculo), 12 ligados a um tópico de Informática do Maranhão cada, e 1 tópico novo (Hardware, armazenamento e equipamentos de rede, posição 54). Migration cadernos_informatica_fcc_maranhao.
 
 - 2026-12-25: Mapa Maranhao: 11 cadernos ja estudados vinculados a itens do edital (migration ma_vinculos_cadernos_extra). Cadernos de outros concursos e sem item adequado nao foram vinculados.
+
+- 2026-12-25: Maranhao itens 1-9 (auditoria): tec_count recalculado com o caderno TEC de 923 questoes (so edital e norma vigente, 2020-2026; migration ma_tec_count_auditoria_base_923).
