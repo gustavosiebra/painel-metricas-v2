@@ -1,0 +1,3 @@
+-- Maranhao: incidencia TEC de Geografia e Historia do Maranhao (itens 54-59), base TEC todas as bancas 2006-2026 (237 q; FCC 32).
+-- n por item (inferencia de classificacao): 54=83, 55=56, 56=2, 57=76, 58=10, 59=10. top.dir.den +237; nota do Mapa ressalva a base diferente (FCC 2020-2026 nos demais itens).
+-- Aplicada via apply_migration (ma_incidencia_historia_geografia_todas_bancas_20261226). Dados: 08_analise_banca/TEC_TodasBancas_Historia-Geografia-MA_237q_2026-12-26.*
