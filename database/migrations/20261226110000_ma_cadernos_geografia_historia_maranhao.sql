@@ -1,0 +1,3 @@
+-- Maranhao: disciplinas "Geografia do Maranhao" e "Historia do Maranhao" + 6 cadernos (um por item 54-59), vinculados aos itens; topics 54-59 ganham discipline_id; Mapa (secoes[1].grupos[4].nivel.discs) passa a medir desempenho.
+-- Cadernos de catalogo (sem user_id/exam_id), source "TEC Concursos - Filtro Historia e Geografia do Maranhao (todas as bancas)". tec_questoes: 83, 56, 2, 76, 10, 10.
+-- Aplicada via apply_migration (ma_cadernos_geografia_historia_maranhao_20261226).

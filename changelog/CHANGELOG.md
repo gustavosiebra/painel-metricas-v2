@@ -299,3 +299,4 @@ Critérios de aceite verificados com SQL real (transações revertidas, nenhum d
 - 2026-12-25: Maranhao: revisao edital x painel (itens 67-72 novos, Hardware 54->73, renomeacoes, 3 vinculos) - migration 20261225170000.
 - 2026-12-25: Maranhao: incidencia TEC dos itens 70 e 72 (3 cada); 67/68/69/71 sem dado - migration 20261225180000.
 - 2026-12-26: Maranhao: incidencia de Geografia e Historia do Maranhao (237 q, todas as bancas; FCC 32) nos itens 54-59 - migration 20261226100000.
+- 2026-12-26: Maranhao: disciplinas Geografia/Historia do Maranhao, 6 cadernos vinculados aos itens 54-59 e nivel no Mapa - migration 20261226110000.
