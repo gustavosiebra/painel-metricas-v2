@@ -262,9 +262,10 @@ function montar({ exam, config: cfg, diagPorNome, porDisc, porTopico }) {
   // ---- 1. dedicação e nível ----
   const banca = (r) => {
     if (r.bancaTexto) return `<span class="nd">${esc(r.bancaTexto)}</span>`;
-    if (!r.disc) return `<span class="nd">0 questões</span>`;
-    const a = porDisc.get(r.disc) || { qBancaUnica: 0, acBancaUnica: 0 };
-    let q = a.qBancaUnica, ac = a.acBancaUnica;
+    const ds = r.discs || (r.disc ? [r.disc] : []);
+    if (!ds.length) return `<span class="nd">0 questões</span>`;
+    let q = 0, ac = 0;
+    for (const d of ds) { const a = porDisc.get(d) || { qBancaUnica: 0, acBancaUnica: 0 }; q += a.qBancaUnica; ac += a.acBancaUnica; }
     if (r.bancaSemDisc) {
       const s = porDisc.get(SEM_DISC);
       if (s) { q += s.qBancaUnica; ac += s.acBancaUnica; }
@@ -272,14 +273,27 @@ function montar({ exam, config: cfg, diagPorNome, porDisc, porTopico }) {
     if (!q) return `<span class="nd">0 questões</span>`;
     return nivel(ac, q);
   };
-  const ded = cfg.ded.rows
+  // 27/12/2026: linhas com o mesmo "grupo" na configuração aparecem juntas na tabela "Acertos por disciplina"
+  // (soma de horas e acertos); os demais blocos continuam usando cada disciplina separada.
+  const dedLinhas = [];
+  const grupos = new Map();
+  for (const r of cfg.ded.rows) {
+    if (r.grupo && grupos.has(r.grupo)) { grupos.get(r.grupo).discs.push(r.disc); continue; }
+    const l = { ...r, discs: r.disc ? [r.disc] : [] };
+    if (r.grupo) grupos.set(r.grupo, l);
+    dedLinhas.push(l);
+  }
+
+  const ded = dedLinhas
     .map((r) => {
-      const dg = r.disc ? agg([r.disc]) : { ac: 0, q: 0 };
-      const h = r.disc ? hDisc(r.disc) : 0;
+      const dg = r.discs.length ? agg(r.discs) : { ac: 0, q: 0 };
+      const h = r.discs.reduce((t, d) => t + hDisc(d), 0);
       // Uma coluna só (15/12/2026): o nome da disciplina no painel é o principal (é de onde vêm os
       // números); o item do edital aparece embaixo, em cinza, só quando o texto é diferente.
       const norm = (t) => String(t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
-      const nome = r.disc
+      const nome = r.grupo
+        ? `<b>${esc(r.grupo)}</b>`
+        : r.disc
         ? `<b>${esc(r.disc)}</b>${norm(r.disc) !== norm(r.edital) ? `<div class="sm">${esc(r.edital)}</div>` : ""}`
         : `${esc(r.edital)}<div class="nd">(não existe no painel)</div>`;
       return `<tr><td><span class="tag ${r.tag}">${esc(r.bloco)}</span><td>${nome}<td class="n">${h ? fmt(h, 1) + " h" : `<span class="nd">—</span>`}<td>${banca(r)}<td>${nivel(dg.ac, dg.q)}</tr>`;
@@ -324,7 +338,7 @@ function montar({ exam, config: cfg, diagPorNome, porDisc, porTopico }) {
         if (g.nivel?.discs) { const a = agg(g.nivel.discs); niv = nivel(a.ac, a.q); }
         else if (g.nivel?.qp) niv = `${barra(g.nivel.qp[1])} <b>${fmt(g.nivel.qp[1])}%</b> <span class="sm">${g.nivel.qp[0]} q no painel</span>`;
         if (g.diag) niv += ` <span class="sm">diag. frio: ${esc(g.diag)}</span>`;
-        h += `<tr class="disc"><td colspan="2"><b>${esc(g.nome)}</b> <span class="sm">${esc(g.res)}</span><td class="nw">${cab3}<td class="nw">${niv}</tr>`;
+        h += `<tr class="disc"><td><b>${esc(g.nome)}</b> <span class="sm">${esc(g.res)}</span><td class="nw">${cab3}<td class="nw">${niv}</tr>`;
         const mx = Math.max(1, ...g.itens.map((i) => i.n || 0));
         for (const i of g.itens) {
           const t = i.pos != null ? porTopico.get(i.pos) : null;
@@ -333,11 +347,11 @@ function montar({ exam, config: cfg, diagPorNome, porDisc, porTopico }) {
             : t && t.q
               ? `${nivel(t.ac, t.qa)} <span class="sm">· ${t.nSess} sessão(ões)</span>`
               : `<span class="nd">a registrar</span>`;
-          h += `<tr><td class="sm it">${esc(i.it)}<td>${esc(i.a)}<td class="nw">${inc(i.n, mx, s.den)}<td class="sm nw">${lv}</tr>`;
+          h += `<tr><td>${esc(i.a)}<td class="nw">${inc(i.n, mx, s.den)}<td class="sm nw">${lv}</tr>`;
         }
       }
       return `<h2>${esc(s.title)}</h2>
-        <div class="tw"><table><thead><tr><th>Item<th>Assunto<th>${esc(s.col3)}<th>Meu acerto</thead>${h}</table></div>`;
+        <div class="tw"><table><thead><tr><th>Assunto<th>${esc(s.col3)}<th>Meu acerto</thead>${h}</table></div>`;
     })
     .join("");
 
