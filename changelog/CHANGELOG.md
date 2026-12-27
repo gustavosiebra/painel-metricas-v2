@@ -2,6 +2,7 @@
 
 - 2026-12-27: Mapa: removida a coluna Item (numeros do edital) das tabelas do edital; tabela Acertos por disciplina aceita linhas agrupadas (campo grupo na configuracao); Maranhao agrupa Auditoria Governamental + Controle Externo (migration 20261227100000, so exam_map_config).
 
+- 2026-12-27: Mapa: Licitacoes e contratos na Prioridade passa a usar o acerto FCC de Direito Administrativo (50 questoes, 64%); migration 20261227140000, so exam_map_config.
 - 2026-12-27: Mapa: tabela Prioridade mostra questoes a ganhar (pontos so como referencia) em vez de colunas separadas e, quando prio.notaEsperada e true, exibe a nota esperada (piso, central, teto); Maranhao liga a opcao (mapaPage.js + migration 20261227130000, so exam_map_config).
 - 2026-12-27: Mapa: tabela Prioridade usa so acerto da FCC (sessoes de banca unica) e as gerais viram 5 linhas por materia (questoes estimadas pela proporcao do TEC); Licitacoes sem percentual fixo (mapaPage.js + migration 20261227120000, so exam_map_config).
 - 2026-12-27: Mapa: tabela Prioridade passa a incluir as 30 gerais (um bloco, peso 0,111 por questao contra 0,133 das especificas); so exam_map_config (migration 20261227110000).
