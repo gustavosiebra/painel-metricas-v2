@@ -324,11 +324,29 @@ function montar({ exam, config: cfg, diagPorNome, porDisc, porTopico }) {
       l.u != null
         ? `${barra(l.u)} <b>${fmt(l.u)}%</b> <span class="sm">${esc(l.f)}</span>`
         : `<span class="nd">sem dado${l.pot ? ` (até ${fmt(l.pot, P.dec)} pt em jogo)` : ""}</span>`
-    }<td class="n">${l.e != null ? fmt(l.e, 2) : "—"}<td class="n">${l.gp != null ? `<b>${fmt(l.gp, P.dec)}</b>` : "—"}</tr>`)
+    }<td class="n">${l.e != null ? `<b>${fmt(l.e, 1)}</b> <span class="sm">q = ${fmt(l.gp, P.dec)} pt</span>` : "—"}</tr>`)
     .join("");
-  const sPrio = `<h2>Prioridade — por ganho em pontos</h2>
-    <div class="sub">Onde cada hora rende mais. Valores estimados (cálculo em Fontes e observações).</div>
-    <div class="tw"><table><thead><tr><th>${esc(P.col1)}<th class="n">Questões<br><span class="sm" style="color:#fff">na prova</span><th>Meu acerto<th class="n">Erros<br><span class="sm" style="color:#fff">previstos</span><th class="n">${esc(P.unit)}</thead>${prio}</table></div>`;
+  // 27/12/2026 (pedido do usuário): a tabela mostra questões a ganhar (erros previstos), com o ganho em pontos
+  // só como referência; a ordem continua pelo ganho em pontos, porque específica e geral têm pesos diferentes.
+  // Nota esperada: só quando a configuração tem prio.notaEsperada = true (mult = pontos por questão na nota final).
+  let sNota = "";
+  if (P.notaEsperada) {
+    let pts = 0, mxCom = 0, emJogo = 0, qSem = 0, qCom = 0;
+    for (const l of lin) {
+      if (l.q == null) continue;
+      const m = l.mult ?? P.mult;
+      if (l.u != null) { pts += (l.q * l.u / 100) * m; mxCom += l.q * m; qCom += l.q; }
+      else { emJogo += l.q * m; qSem += l.q; }
+    }
+    const cen = mxCom ? pts + (pts / mxCom) * emJogo : null;
+    sNota = `<div class="sub"><b>Nota esperada hoje (só acertos ${esc(exam.boardName || "da banca")}):</b>
+      piso <b>${fmt(pts, 2)}</b> · central <b>${cen != null ? fmt(cen, 2) : "—"}</b> · teto <b>${fmt(pts + emJogo, 2)}</b> (escala 0 a 10).
+      ${qCom} de ${qCom + qSem} questões têm dado; as outras ${qSem} (até ${fmt(emJogo, 2)} pt em jogo) entram no central com o mesmo acerto das demais, no piso com 0% e no teto com 100%.
+      Estimativa: questões por matéria não constam do edital.</div>`;
+  }
+  const sPrio = `<h2>Prioridade — questões a ganhar</h2>
+    <div class="sub">Onde cada hora rende mais, em questões até 100% de acerto. Ordem pelo ganho em pontos (específica vale mais que geral). Valores estimados (cálculo em Fontes e observações).</div>
+    <div class="tw"><table><thead><tr><th>${esc(P.col1)}<th class="n">Questões<br><span class="sm" style="color:#fff">na prova</span><th>Meu acerto<th class="n">Questões<br><span class="sm" style="color:#fff">que perco hoje</span></thead>${prio}</table></div>${sNota}`;
 
   // ---- 2 e 3. edital verticalizado ----
   const secoes = cfg.secoes
