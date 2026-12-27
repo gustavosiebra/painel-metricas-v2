@@ -32,6 +32,8 @@ const CSS = `
 .mapa th{background:#1f4e79;color:#fff;text-align:left;padding:6px 8px;font-size:12px}
 .mapa td{padding:5px 8px;border-bottom:1px solid #e6ebf0;vertical-align:middle}
 .mapa tr.disc td{background:#e8eef5;border-top:2px solid #1f4e79}
+/* 27/12/2026: no computador, colunas de número/barra não quebram linha (antes o % caía embaixo da barra e a linha ficava alta). No celular volta a quebrar. */
+@media(min-width:901px){.mapa .nw{white-space:nowrap}}
 .mapa .n{text-align:right}.mapa .sm{font-size:11px;color:#5b6b7b}.mapa .it{width:90px}
 .mapa .bar{display:inline-block;width:90px;height:10px;background:#e3e8ee;border-radius:5px;vertical-align:middle;overflow:hidden;outline:none}.mapa .bar[data-tip]{cursor:pointer}
 .mapa-dica{position:fixed;z-index:9999;transform:translateX(-50%);background:#1c2733;color:#fff;font-size:12px;font-weight:600;padding:4px 9px;border-radius:6px;pointer-events:none;box-shadow:0 2px 6px #0004;white-space:nowrap}
@@ -322,7 +324,7 @@ function montar({ exam, config: cfg, diagPorNome, porDisc, porTopico }) {
         if (g.nivel?.discs) { const a = agg(g.nivel.discs); niv = nivel(a.ac, a.q); }
         else if (g.nivel?.qp) niv = `${barra(g.nivel.qp[1])} <b>${fmt(g.nivel.qp[1])}%</b> <span class="sm">${g.nivel.qp[0]} q no painel</span>`;
         if (g.diag) niv += ` <span class="sm">diag. frio: ${esc(g.diag)}</span>`;
-        h += `<tr class="disc"><td colspan="2"><b>${esc(g.nome)}</b> <span class="sm">${esc(g.res)}</span><td>${cab3}<td>${niv}</tr>`;
+        h += `<tr class="disc"><td colspan="2"><b>${esc(g.nome)}</b> <span class="sm">${esc(g.res)}</span><td class="nw">${cab3}<td class="nw">${niv}</tr>`;
         const mx = Math.max(1, ...g.itens.map((i) => i.n || 0));
         for (const i of g.itens) {
           const t = i.pos != null ? porTopico.get(i.pos) : null;
@@ -331,7 +333,7 @@ function montar({ exam, config: cfg, diagPorNome, porDisc, porTopico }) {
             : t && t.q
               ? `${nivel(t.ac, t.qa)} <span class="sm">· ${t.nSess} sessão(ões)</span>`
               : `<span class="nd">a registrar</span>`;
-          h += `<tr><td class="sm it">${esc(i.it)}<td>${esc(i.a)}<td>${inc(i.n, mx, s.den)}<td class="sm">${lv}</tr>`;
+          h += `<tr><td class="sm it">${esc(i.it)}<td>${esc(i.a)}<td class="nw">${inc(i.n, mx, s.den)}<td class="sm nw">${lv}</tr>`;
         }
       }
       return `<h2>${esc(s.title)}</h2>

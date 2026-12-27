@@ -1,5 +1,7 @@
 # Changelog
 
+- 2026-12-27: Mapa: no computador, colunas de barra/numero das tabelas do edital (Cai na FCC e Meu acerto) nao quebram linha; antes o percentual caia embaixo da barra e as linhas ficavam altas (mapaPage.js, classe nw; celular continua quebrando).
+
 - 2026-12-15: Historico: filtro de disciplina ganha a opcao "Todas as disciplinas (agrupado)", com os mesmos graficos (evolucao mensal e media movel semanal) somando todas as disciplinas.
 
 - 2026-12-16: Auditoria D5/C2: removidas 2.400 sessoes sinteticas da conta de teste (migration remove_dados_sinteticos_conta_teste); removidos weightPage.js e adminDictionaryPage.js (codigo morto).
