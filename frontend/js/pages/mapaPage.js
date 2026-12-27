@@ -306,8 +306,14 @@ function montar({ exam, config: cfg, diagPorNome, porDisc, porTopico }) {
   const P = cfg.prio;
   const lin = P.rows.map((r) => {
     let u = null, f = r.fonte || "";
-    if (r.discs) { const a = agg(r.discs); u = a.q ? (100 * a.ac) / a.q : null; }
-    else if (r.pct != null) u = r.pct;
+    // 27/12/2026 (pedido do usuário): acerto da prioridade usa só questões da banca do concurso (FCC),
+    // em sessões de banca única (mesma base da coluna "só neste concurso" de Acertos por disciplina).
+    if (r.discs) {
+      let q = 0, ac = 0;
+      for (const d of r.discs) { const a = porDisc.get(d); if (a) { q += a.qBancaUnica; ac += a.acBancaUnica; } }
+      u = q ? (100 * ac) / q : null;
+      f = q ? `${ac}/${q} q ${exam.boardName || "da banca"}` : "";
+    } else if (r.pct != null) u = r.pct;
     const e = r.q != null && u != null ? r.q * (1 - u / 100) : null;
     const mult = r.mult ?? P.mult; // peso por linha (ex.: Contagem tem pesos 3, 2 e 1 por bloco)
     return { ...r, u, f, e, gp: e != null ? e * mult : null, pot: r.q != null ? r.q * mult : null };
