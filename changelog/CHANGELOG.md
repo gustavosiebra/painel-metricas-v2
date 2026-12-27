@@ -2,6 +2,7 @@
 
 - 2026-12-27: Mapa: removida a coluna Item (numeros do edital) das tabelas do edital; tabela Acertos por disciplina aceita linhas agrupadas (campo grupo na configuracao); Maranhao agrupa Auditoria Governamental + Controle Externo (migration 20261227100000, so exam_map_config).
 
+- 2026-12-27: Mapa: tabela Prioridade passa a incluir as 30 gerais (um bloco, peso 0,111 por questao contra 0,133 das especificas); so exam_map_config (migration 20261227110000).
 - 2026-12-27: Mapa: no computador, colunas de barra/numero das tabelas do edital (Cai na FCC e Meu acerto) nao quebram linha; antes o percentual caia embaixo da barra e as linhas ficavam altas (mapaPage.js, classe nw; celular continua quebrando).
 
 - 2026-12-15: Historico: filtro de disciplina ganha a opcao "Todas as disciplinas (agrupado)", com os mesmos graficos (evolucao mensal e media movel semanal) somando todas as disciplinas.
