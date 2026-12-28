@@ -308,12 +308,14 @@ function montar({ exam, config: cfg, diagPorNome, porDisc, porTopico }) {
     let u = null, f = r.fonte || "";
     // 27/12/2026 (pedido do usuário): acerto da prioridade usa só questões da banca do concurso (FCC),
     // em sessões de banca única (mesma base da coluna "só neste concurso" de Acertos por disciplina).
-    if (r.discs) {
+    // Só quando prio.soBanca = true na configuração (Maranhão); sem a opção, vale o nível geral do painel (todas as bancas).
+    if (r.discs && P.soBanca) {
       let q = 0, ac = 0;
       for (const d of r.discs) { const a = porDisc.get(d); if (a) { q += a.qBancaUnica; ac += a.acBancaUnica; } }
       u = q ? (100 * ac) / q : null;
       f = q ? `${ac}/${q} q ${exam.boardName || "da banca"}` : "";
-    } else if (r.pct != null) u = r.pct;
+    } else if (r.discs) { const a = agg(r.discs); u = a.q ? (100 * a.ac) / a.q : null; }
+    else if (r.pct != null) u = r.pct;
     const e = r.q != null && u != null ? r.q * (1 - u / 100) : null;
     const mult = r.mult ?? P.mult; // peso por linha (ex.: Contagem tem pesos 3, 2 e 1 por bloco)
     return { ...r, u, f, e, gp: e != null ? e * mult : null, pot: r.q != null ? r.q * mult : null };
@@ -345,8 +347,8 @@ function montar({ exam, config: cfg, diagPorNome, porDisc, porTopico }) {
     const eTot = lin.reduce((a, l) => a + (l.e || 0), 0);
     const gTot = lin.reduce((a, l) => a + (l.gp || 0), 0);
     linTotal = `<tr style="font-weight:700"><td>Total (soma da pontuação)<td class="n">${fmt(qTot, 0)}<td><span class="sm">${qCom} q com dado</span><td class="n">${fmt(eTot, 1)} <span class="sm">q = ${fmt(gTot, P.dec)} pt</span><td class="n">${fmt(pts, 2)} <span class="sm">de ${fmt(mxCom + emJogo, 2)}${emJogo ? ` (+${fmt(emJogo, 2)} sem dado)` : ""}</span></tr>`;
-    sNota = `<div class="sub"><b>Nota esperada hoje (só acertos ${esc(exam.boardName || "da banca")}):</b>
-      piso <b>${fmt(pts, 2)}</b> · central <b>${cen != null ? fmt(cen, 2) : "—"}</b> · teto <b>${fmt(pts + emJogo, 2)}</b> (escala 0 a 10).
+    sNota = `<div class="sub"><b>Nota esperada hoje (${P.soBanca ? `só acertos ${esc(exam.boardName || "da banca")}` : "acertos de todas as bancas"}):</b>
+      piso <b>${fmt(pts, 2)}</b> · central <b>${cen != null ? fmt(cen, 2) : "—"}</b> · teto <b>${fmt(pts + emJogo, 2)}</b> (${esc(P.notaEscala || "escala 0 a 10")}).
       ${qCom} de ${qCom + qSem} questões têm dado; as outras ${qSem} (até ${fmt(emJogo, 2)} pt em jogo) entram no central com o mesmo acerto das demais, no piso com 0% e no teto com 100%.
       Estimativa: questões por matéria não constam do edital.</div>`;
   }
@@ -392,13 +394,17 @@ function montar({ exam, config: cfg, diagPorNome, porDisc, porTopico }) {
       .map(([a, n]) => `<tr><td>${esc(a)}<td>${barra((100 * n) / mx, "b")} <b>${n}</b> <span class="sm">${fmt((100 * n) / t.den, 1)}%</span></tr>`)
       .join("")}</table></div></div>`;
   };
-  const s4 = `<h2>O que a banca mais cobra</h2><div class="two">${topTab(cfg.top.esq)}${topTab(cfg.top.dir)}</div>`;
+  const s4 = cfg.top.esq.rows.length || cfg.top.dir.rows.length
+    ? `<h2>O que a banca mais cobra</h2><div class="two">${topTab(cfg.top.esq)}${topTab(cfg.top.dir)}</div>`
+    : `<h2>O que a banca mais cobra</h2><div class="sub">Sem dado do TEC para esta banca ainda.</div>`;
 
   // ---- 5. fora do edital ----
   const lista = (rows) =>
     `<div class="tw"><table style="min-width:300px"><thead><tr><th>Assunto<th class="n">Questões</thead>${rows.map((r) => `<tr><td>${esc(r.a)}<td class="n"><b>${r.n}</b></tr>`).join("")}</table></div>`;
   let s5;
-  if (cfg.fora.cols) {
+  if (!cfg.fora.cols && !(cfg.fora.single || []).length) {
+    s5 = `<h2>Cai na banca, fora do edital</h2><div class="sub">Sem dado do TEC para esta banca ainda.</div>`;
+  } else if (cfg.fora.cols) {
     const [c1, c2, c3] = cfg.fora.cols;
     s5 = `<h2>Cai na banca, fora do edital</h2><div class="two"><div><b>${esc(c1.t)}</b>${lista(c1.rows)}</div><div><b>${esc(c2.t)}</b>${lista(c2.rows)}<b>${esc(c3.t)}</b>${lista(c3.rows)}</div></div>`;
   } else {

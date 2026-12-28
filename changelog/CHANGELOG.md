@@ -2,6 +2,7 @@
 
 - 2026-12-27: Mapa: removida a coluna Item (numeros do edital) das tabelas do edital; tabela Acertos por disciplina aceita linhas agrupadas (campo grupo na configuracao); Maranhao agrupa Auditoria Governamental + Controle Externo (migration 20261227100000, so exam_map_config).
 
+- 2026-12-28: Novo concurso Prefeitura de Itaitinga 2027 (IDIB, Engenheiro Civil, prova 21/03/2027): banca IDIB, concurso, disciplinas, 55 itens do edital e config do Mapa (migrations 20261228100000, 110000 e 120000, so linhas novas). Mapa: opcoes prio.soBanca (acerto so da banca; Maranhao liga pela 20261228130000) e prio.notaEscala; secoes "O que a banca mais cobra" e "fora do edital" mostram aviso quando nao ha dado do TEC (mapaPage.js).
 - 2026-12-27: Mapa: Prioridade (Maranhao) ganha coluna "Pontos que tenho hoje" e linha Total com a soma da pontuacao (mapaPage.js; opcao prio.notaEsperada ligada pela migration 20261227130000).
 - 2026-12-27: Mapa: Licitacoes e contratos na Prioridade passa a usar o acerto FCC de Direito Administrativo (50 questoes, 64%); migration 20261227140000, so exam_map_config.
 - 2026-12-27: Mapa: tabela Prioridade mostra questoes a ganhar (pontos so como referencia) em vez de colunas separadas e, quando prio.notaEsperada e true, exibe a nota esperada (piso, central, teto); Maranhao liga a opcao (mapaPage.js + migration 20261227130000, so exam_map_config).
