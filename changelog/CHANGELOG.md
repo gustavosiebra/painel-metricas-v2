@@ -2,6 +2,7 @@
 
 - 2026-12-27: Mapa: removida a coluna Item (numeros do edital) das tabelas do edital; tabela Acertos por disciplina aceita linhas agrupadas (campo grupo na configuracao); Maranhao agrupa Auditoria Governamental + Controle Externo (migration 20261227100000, so exam_map_config).
 
+- 2027-01-02: Nova disciplina "Topografia e Georreferenciamento" (global, sem vinculo com concurso, edital ou Mapa) para registrar estudo de topografia, georreferenciamento e sensoriamento remoto (migration 20270102100000, so insert em disciplines).
 - 2027-01-01: Mapa (mapaPage.js): grupo do edital sem regra de nivel na configuracao (nivel nulo, sem diag. frio) passa a mostrar a soma dos itens, com os mesmos numeros que cada item exibe; antes aparecia "sem dado" (caso: Licitacao de obras, Maranhao). Nenhuma configuracao ou dado alterado; outros grupos sem nivel nao tem dado de item e seguem como estavam.
 - 2027-01-01: Mapa do Maranhao: linha "Geografia e Historia do Maranhao" nao tinha disciplina ligada (sempre "sem dado"); separada em Geografia (3 q) e Historia (2 q, divisao estimada) nas tabelas Prioridade e Acertos por disciplina; disciplina Auditoria Interna (11 sessoes, 50 q, FCC) incluida na linha de Auditoria e controle (migration 20270101120000, so exam_map_config).
 - 2026-12-28: Itaitinga: caderno "Funcoes Sintaticas dos Pronomes Relativos" ligado ao item 9 (migration 20261228160000). Etica (item 55) fica sem vinculo: nao ha caderno do Decreto 1171.
