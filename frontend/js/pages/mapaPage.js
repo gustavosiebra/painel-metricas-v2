@@ -369,6 +369,17 @@ function montar({ exam, config: cfg, diagPorNome, porDisc, porTopico }) {
         let niv = `<span class="nd">sem dado</span>`;
         if (g.nivel?.discs) { const a = agg(g.nivel.discs); niv = nivel(a.ac, a.q); }
         else if (g.nivel?.qp) niv = `${barra(g.nivel.qp[1])} <b>${fmt(g.nivel.qp[1])}%</b> <span class="sm">${g.nivel.qp[0]} q no painel</span>`;
+        else if (!g.nivel && !g.diag) {
+          // 01/01/2027: grupo sem regra própria de nível (ex.: Licitação de obras no Maranhão) soma os itens, com os mesmos
+          // números que cada item mostra abaixo (valor fixo da configuração, quando existe; senão o dos cadernos ligados).
+          let sq = 0, sa = 0;
+          for (const i of g.itens) {
+            const t = i.pos != null ? porTopico.get(i.pos) : null;
+            if (i.lvl) { sq += i.lvl.q; sa += i.lvl.ac; }
+            else if (t && t.q) { sq += t.qa; sa += t.ac; }
+          }
+          if (sq) niv = `${nivel(sa, sq)} <span class="sm">· soma dos itens</span>`;
+        }
         if (g.diag) niv += ` <span class="sm">diag. frio: ${esc(g.diag)}</span>`;
         h += `<tr class="disc"><td><b>${esc(g.nome)}</b> <span class="sm">${esc(g.res)}</span><td class="nw">${cab3}<td class="nw">${niv}</tr>`;
         const mx = Math.max(1, ...g.itens.map((i) => i.n || 0));
